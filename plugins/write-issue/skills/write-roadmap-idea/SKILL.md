@@ -14,8 +14,9 @@ epics are linked back to the idea.
 The rules from write-issue apply here too: only write what you know, keep
 undecided things as open questions, ask before drafting, show a full draft
 and wait for approval before creating or editing anything, and check every
-issue key and claim you cite. Never write Markdown into Jira (see "Writing
-into Jira" in write-issue): send the description as ADF.
+issue key and claim you cite. Send the description in the format "Writing
+into Jira" in write-issue gives for descriptions with sections (HTML, or ADF
+on the old connector).
 
 ## Where ideas go
 
@@ -39,7 +40,7 @@ into Jira" in write-issue): send the description as ADF.
 
 ## Format
 
-Use these sections, as level-3 headings in ADF. This is the format of the
+Use these sections, as level-3 headings. This is the format of the
 team's existing ideas (for example ROADMAP-686, ROADMAP-700 and ROADMAP-703;
 read one for tone):
 
@@ -96,6 +97,7 @@ links in the draft for approval and create them after the idea exists:
 
 ## Revising an idea
 
-Read the current description as ADF, change only what was discussed, and
-write it back as ADF. Show the changed sections in the draft. If others have
+Read the current description in the format you will write it back in (HTML,
+or ADF on the old connector; see "Writing into Jira" in write-issue), and
+change only what was discussed. Show the changed sections in the draft. If others have
 commented on the idea, mention the comments to the human before editing.

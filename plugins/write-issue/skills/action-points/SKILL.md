@@ -75,9 +75,9 @@ The first line names the meeting, so the task can be traced back:
 
 After a blank line, add the extra lines from the notes for that todo
 (sub-bullets, a link, a sentence of context), unchanged. Leave the rest out.
-Plain text is fine for a sentence or two; use ADF for bullets or links, and
-never send Markdown to Jira (see "Writing into Jira" in
-[write-issue](../write-issue/SKILL.md)).
+Plain text is fine for a sentence or two. For bullets or links, set the
+`contentFormat` that "Writing into Jira" in
+[write-issue](../write-issue/SKILL.md) gives for your connector.
 
 Older tasks use `Meeting: <name>` as their first line instead. Read both
 forms when searching; write only the new one.

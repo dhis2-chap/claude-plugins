@@ -121,26 +121,42 @@ For every new epic:
 
 ## Writing into Jira
 
-Never write Markdown into a Jira issue (description, comment or any text
-field). Jira does not render it, so `##`, `**bold**`, backtick code and
-`[text](url)` show as literal characters. When creating or editing, use one
-of:
+The Atlassian connector converts what you send into Jira's own format, and
+which formats it takes depends on the connector. Look at the `contentFormat`
+values `createJiraIssue` and `editJiraIssue` accept in your session, and set
+`contentFormat` on every call that sends more than a plain sentence.
 
-- **ADF JSON** (`contentFormat: "adf"`): the default for epics and any
-  description with sections, lists, links or code. Use heading, paragraph,
-  bulletList, orderedList, codeBlock and link nodes. For an epic's
-  "Done when", use a `taskList` with `taskItem` children (`state: "TODO"` by
-  default, `"DONE"` when the human says it is already true) so the boxes are
-  checkable in Jira. When editing an existing description, read it as ADF
-  and write it back as ADF.
-- **Jira wiki markup** (`h2. Goal`, `* item`, `*bold*`, `{{code}}`,
-  `[text|url]`): where the tool accepts it. Wiki markup has no checkable task
-  list, so write "Done when" as ADF instead.
-- **Plain text**: for short issues and comments; a bare URL is a link.
+- **HTML** (`contentFormat: "html"`): the default for epics, for any
+  description with a "Done when", and for every edit of an existing
+  description. Use `<h2>`, `<p>`, `<ul>`, `<ol>`, `<code>`, `<pre><code>` and
+  `<a href>`. Write an epic's "Done when" as a task list, so the boxes are
+  checkable in Jira:
+  `<ul data-type="task-list"><li data-type="task-item"><input type="checkbox"> Outcome</li></ul>`.
+  Add `checked` to the `<input>` when the human says the outcome is already
+  true. The connector's own format guide lists every element: run
+  `getContentFormatGuide` through `executeRead` with
+  `inputs: {toolName: "editJiraIssue"}`.
+- **Markdown** (`contentFormat: "markdown"`): fine for a new short issue and
+  for comments. Headings, lists, links, code and `- [ ]` task items are
+  converted. Do not use it to edit an existing description (see below).
+- **Plain text**: for a sentence or two; a bare URL is a link.
 
-Drafts shown to the human for approval may be previewed as readable text, but
-what is sent to Jira must be in one of the formats above. Do not use
-`contentFormat: "markdown"`.
+When editing an existing description, read it with
+`responseContentFormat: "html"`, change only what was discussed, and write it
+back as HTML. Markdown cannot hold images, mentions, panels or status marks,
+so reading as Markdown and writing that back deletes them.
+
+After a write, read the issue back and check that no markup shows as literal
+characters (`##`, `**`, `<h2>`). If it does, the format was not converted:
+send it again with the right `contentFormat`.
+
+The old Atlassian connector (`https://mcp.atlassian.com/v1/mcp`, removed on
+2027-03-01) takes `contentFormat: "adf"` and not `"html"`. If that is what
+your session offers, send ADF JSON instead of HTML, with a `taskList` of
+`taskItem` nodes (`state: "TODO"` or `"DONE"`) for "Done when", and read and
+write existing descriptions as ADF. Do not send Markdown through it.
+
+Drafts shown to the human for approval may be previewed as readable text.
 
 ## Related issues
 
