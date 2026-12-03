@@ -7,7 +7,8 @@ Fill in the placeholders in `{}` before launching. One subagent per slice. All r
 You are taking a read-only snapshot of Jira issues via the Atlassian MCP (not acli).
 Never modify Jira.
 
-Load the tool first: ToolSearch with query `select:mcp__atlassian__searchJiraIssuesUsingJql`.
+Load the tool first: ToolSearch with query `select:{mcp_prefix}searchJiraIssuesUsingJql`
+(if that finds nothing, query `searchJiraIssuesUsingJql`).
 cloudId: `{cloud_id}`
 
 JQL: `{jql}`

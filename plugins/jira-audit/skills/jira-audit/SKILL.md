@@ -16,8 +16,16 @@ Scripts live in `scripts/` next to this file; briefs in `reference/`. Read
 
 ## Requirements
 
-- **Atlassian MCP** (`mcp__atlassian__*` tools). This skill does not use acli. If the
-  tools are missing, stop and tell the user to connect the Atlassian MCP first.
+- **Atlassian MCP**. This skill does not use acli. If the tools are missing, stop and
+  tell the user to connect the Atlassian MCP first. The tools' full names depend on
+  how the connector was added (`mcp__claude_ai_Atlassian_MCP__getJiraIssue`,
+  `mcp__atlassian__getJiraIssue`, ...), so this skill and its briefs give only the
+  last part. Load a tool with ToolSearch on that part (query `getJiraIssue`). An
+  operation that is not in the tool list (`listJiraIssueTransitions`,
+  `createJiraIssueLink`, `listJiraProjectComponents`, ...) is run through the
+  connector's `discover`, then `executeRead` or `executeWrite`, with `cloudId` beside
+  `name` and `inputs`. Before the first subagent is launched, find the prefix in your
+  session and put it in the briefs where they say `{mcp_prefix}`.
 - `gh` authenticated with access to the GitHub org.
 - `uv` (for `dups.py`, which needs scikit-learn).
 - A scratch directory for the run: use the session scratchpad if there is one, else

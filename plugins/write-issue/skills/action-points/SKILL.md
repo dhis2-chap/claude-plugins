@@ -40,8 +40,13 @@ Issue type: `Task` (id `10340`). Do not set labels or priority unless the
 user gave them. The CLIM component and label rules do not apply here.
 
 Statuses: `To do`, `Proposed`, `Done`, `Won't do`. Transitions: To do `21`,
-Proposed `2`, Done `41`, Won't do `3`. Check with the MCP's
-get-transitions tool if one fails.
+Proposed `2`, Done `41`, Won't do `3`. If one fails, check with
+`listJiraIssueTransitions`.
+
+Tools are named here by the last part of their name; the prefix depends on
+how the connector was added. An operation that is not in your tool list
+(`lookupJiraAccountId`, `listJiraIssueTransitions`) is run through the
+connector's `discover` and `executeRead`.
 
 ## Writing an action point
 
@@ -87,7 +92,7 @@ forms when searching; write only the new one.
 A task has exactly one assignee. Resolve each distinct name once per run
 and reuse the result.
 
-1. "Me", "I", "my": the current user (the MCP's user-info tool).
+1. "Me", "I", "my": the current user (`atlassianUserInfo`).
 2. Any other name: look it up with `lookupJiraAccountId` (full name if
    given, else first name). First names are often shared (there are
    several Edvins, Knuts and Mortens in Jira), so narrow to people who take

@@ -14,7 +14,8 @@ b_summary, b_status, tfidf, jaccard, same_epic}`) found by text similarity. Snap
 details for in-scope issues are in `jira.json` (dict by key; load with Python, do not
 cat). PRs referencing an issue are in `links.json`.
 
-Jira MCP: first ToolSearch `select:mcp__atlassian__getJiraIssue`. cloudId `{cloud_id}`.
+Jira MCP: first ToolSearch `select:{mcp_prefix}getJiraIssue` (if that finds nothing,
+query `getJiraIssue`). cloudId `{cloud_id}`.
 Use `getJiraIssue` with `view: "evidence"` to read full descriptions and existing
 issue links. Read both issues of a pair before judging; summaries alone are not
 enough. Skip reading only when both summaries are obviously about different things

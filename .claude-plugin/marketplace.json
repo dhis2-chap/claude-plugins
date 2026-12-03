@@ -50,7 +50,7 @@
       "name": "jira-audit",
       "source": "./plugins/jira-audit",
       "description": "Audit CLIM Jira against the chap repos: wrong statuses, outdated descriptions, duplicates, missing components, epics missing from the roadmap page or unlinked from ROADMAP ideas, ideas without an epic. Shareable report with tiered proposed changes; applies what you approve. Run /jira-audit.",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "author": {
         "name": "DHIS2 CHAP"
       }
@@ -68,7 +68,7 @@
       "name": "write-issue",
       "source": "./plugins/write-issue",
       "description": "Write or revise Jira epics and issues from discussion, not guesses. Asks before drafting, uses a fixed epic format, asks who to show the work to, and links new epics from the team roadmap. Also writes Chap and Open Geo Service ideas in the DHIS2 Roadmap (ROADMAP) project, and handles action points in the Climate team task tracking (CTI) project: adding them, capturing them from pasted or linked meeting notes, listing and closing them.",
-      "version": "0.6.1",
+      "version": "0.6.2",
       "author": {
         "name": "DHIS2 CHAP"
       }

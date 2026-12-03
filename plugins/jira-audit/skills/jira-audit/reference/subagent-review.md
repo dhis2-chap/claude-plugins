@@ -31,10 +31,11 @@ Work dir: `{workdir}`
 GitHub repos are `{org}/<repo>`. Use `gh pr view <n> --repo {org}/<repo> --json
 title,body,files,mergedAt,state` and `gh pr diff` when you need detail.
 
-Jira MCP: first run ToolSearch with query `select:mcp__atlassian__getJiraIssue`.
+Jira MCP: first run ToolSearch with query `select:{mcp_prefix}getJiraIssue` (if that
+finds nothing, query `getJiraIssue`; the other tools named below load the same way).
 cloudId is `{cloud_id}`. Use `getJiraIssue` with `view: "evidence"` to read the full
-description (the snapshot only has 300 chars). For comments, `getJiraIssue` with
-`view: "full"` and `fields: ["comment"]`. Fetch comments only when a verdict depends
+description (the snapshot only has 300 chars). `getJiraIssue` gives the number of
+comments, not the comments: read them with `listJiraIssueComments`. Fetch comments only when a verdict depends
 on them.
 
 Today is {today}. Stale threshold is {stale_days} days. Statuses: {statuses}.
@@ -68,7 +69,7 @@ Today is {today}. Stale threshold is {stale_days} days. Statuses: {statuses}.
 ## For each epic in `epics`
 
 Read the epic and list its children (ToolSearch
-`select:mcp__atlassian__searchJiraIssuesUsingJql`, JQL `parent = KEY`). E3: does the
+`select:{mcp_prefix}searchJiraIssuesUsingJql`, JQL `parent = KEY`). E3: does the
 epic's description still describe what its children do? Flag if the goal changed,
 the scope text is stale, or most children are about something else. Apply D1/D2/D3
 to the epic text itself. An epic that calls itself a placeholder or umbrella stays

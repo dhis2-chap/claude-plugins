@@ -92,8 +92,10 @@ links in the draft for approval and create them after the idea exists:
 - `Polaris work item link` ("implements" / "is implemented by") from a CLIM
   epic to the idea it delivers. Add it when the human says an epic
   implements the idea, or when an epic is created for an idea with
-  write-issue. The epic is the outward side ("CLIM-123 implements
-  ROADMAP-456").
+  write-issue. The link must read "CLIM-123 implements ROADMAP-456". In the
+  connector's `createJiraIssueLink` (run through `discover` and
+  `executeWrite`) that means the epic is `inwardIssue` and the idea
+  `outwardIssue`; read the idea back afterwards and check the direction.
 
 ## Revising an idea
 
