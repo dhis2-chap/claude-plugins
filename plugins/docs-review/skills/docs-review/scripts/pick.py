@@ -4,11 +4,12 @@ Usage: python pick.py SOURCES_MD [--stories DIR] [--teams modeling,climate] [--g
                         [--repos chap-core,climate-app] [--checks code,overlap,journey,structure]
 Teams default to both; shared sources are added whenever any team is picked.
 --groups and --repos narrow the selection further (a repo is kept if it matches either).
---stories is a clone of dhis2-chap/user-stories; a story becomes a journey when the repo
-it starts in (org/name, as in Sources) is selected. Stories with status "planned", or with
-no starts_at page, are not journeys: nobody can walk them yet. YAML files that are not a
-list of stories (readers.yaml, terminology.yaml) are ignored. Current stories that start
-in a repo missing from Sources are printed as a warning. Needs PyYAML.
+--stories is a clone of dhis2-chap/user-stories; a story becomes a journey when it is
+current and primary (`status: current`, `importance: primary`), has a starts_at page, and
+the repo it starts in (org/name, as in Sources) is selected. Other stories are not
+journeys: the team does not hold the docs to them. YAML files that are not a list of
+stories (readers.yaml, terminology.yaml) are ignored. Journey stories that start in a
+repo missing from Sources are printed as a warning. Needs PyYAML.
 Prints the selected groups and repos.
 """
 import argparse
@@ -78,7 +79,8 @@ for path in sorted(glob.glob(os.path.join(a.stories, "*.yaml"))) if a.stories el
     if not isinstance(data, list) or not data or not all(is_story(st) for st in data):
         continue
     for st in data:
-        if st.get("status", "current") != "current" or not st.get("starts_at"):
+        if (st.get("status", "current") != "current" or st.get("importance") != "primary"
+                or not st.get("starts_at")):
             skipped.append(st["id"])
             continue
         first = st["starts_at"][0]["repo"].lower()
@@ -105,7 +107,10 @@ for g in cfg["groups"]:
     print(f"{g}: {', '.join(names)}")
 print(f"{len(sources)} repos, {len(journeys)} journeys, checks: {', '.join(checks)}")
 if skipped:
-    print(f"not journeys (planned or no starts_at): {', '.join(skipped)}")
+    print(f"not journeys (not current and primary, or no starts_at): {', '.join(skipped)}")
+if a.stories and not journeys and not unlisted:
+    print("WARNING: no journeys. Only stories with `status: current` and `importance: primary` "
+          "are journeys; check that the stories repo marks some as primary.")
 if unlisted:
-    print(f"WARNING: {len(unlisted)} current stories start in a repo that is not in Sources, "
+    print(f"WARNING: {len(unlisted)} current and primary stories start in a repo that is not in Sources, "
           f"so no run reviews them (a renamed repo, or a source to add): {', '.join(unlisted)}")

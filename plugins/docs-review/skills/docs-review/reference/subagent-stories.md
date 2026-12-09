@@ -19,13 +19,17 @@ user-stories repo is a separate step the team decides on.
 - Work dir: `{workdir}`. The stories repo is cloned at `{workdir}/stories/`: a
   `README.md` with the format and a status section, and one YAML file per domain
   (the README's file table lists them).
-- `config.json` has `journeys`: the `current` stories with a `starts_at` page whose
+- `config.json` has `journeys`: the stories that are `current` and `primary`
+  (`status: current`, `importance: primary`) with a `starts_at` page whose
   starting repo is selected for this run, numbered from 1 in list order, and
-  `sources`: the selected repos with their `docs` paths and `audience`. Stories
-  with `status: planned` or an empty `starts_at` are not journeys; they describe
-  where the team wants to get to, so do not report their missing pages as
-  problems. A story's `notes` field is the team's own context for it; read it
-  before judging the story.
+  `sources`: the selected repos with their `docs` paths and `audience`. Other
+  stories are not journeys: `planned` and `proposed` ones describe where the
+  team wants to get to, and `secondary` ones (the default when `importance` is
+  left out) are not held to the docs, so do not report their missing pages or
+  missing `done_when` as problems. `need` says whether the team has seen someone
+  with the need (`observed`) or believes it (`plausible`, the default). A
+  story's `notes` field is the team's own context for it; read it before
+  judging the story.
 - Clones of the selected repos in `{workdir}/repos/<name>/`.
 - open-geo-service keeps its own user stories in its documentation, in
   `docs/project_description.md` (and a product description in `PRD.md`). The
@@ -57,7 +61,7 @@ index, getting started, tutorials) and the status section of the stories README.
 List readers and goals the documentation clearly serves that no story covers, for
 example a reader type with its own guide, a tutorial with an end state, or a flow
 the docs spend many pages on. Suggest each as one story in the repo's format: an
-`id`, a `reader`, a one-sentence `goal` and the `starts_at` page. Prefer a few
+`id`, a `reader`, a one-sentence `goal`, a `status` and the `starts_at` page. Prefer a few
 stories the team would plausibly adopt over an exhaustive list.
 
 **open-geo-service stories against the repo.** Read the user stories in
@@ -79,7 +83,8 @@ reads the stories repo:
 
 - **Medium**: a story that cannot be walked any more (a `starts_at` page gone, a
   goal the product dropped), or a GeoService story that contradicts the repo copy.
-- **Low**: wording to update, a `done_when` to add, a missing story to consider,
+- **Low**: wording to update, a secondary story the docs treat as a main path (a
+  candidate for `primary`), a missing story to consider,
   a GeoService story to copy over.
 
 Set `effort` and `confidence` as `findings.md` defines them. A proposed new story

@@ -83,7 +83,9 @@ Skip the user-stories clone and `--stories` when the journey check is not select
 and the chap-first-brain clone when neither overlap nor journey is. If the
 chap-first-brain clone fails, continue without it and say so in the reply. Its
 `Archive/` is in DVC and is not needed.
-If `pick.py` warns that current stories start in a repo that is not in Sources, those
+Only stories that are current and primary are journeys. If `pick.py` warns that there are
+no journeys, say so in the reply and continue with the other checks.
+If `pick.py` warns that such stories start in a repo that is not in Sources, those
 readers are not reviewed in any run: say so in the reply, with the story ids, and in
 step 4 propose a fix (the story's `starts_at` repo is out of date, or the repo should
 be added to Sources).
