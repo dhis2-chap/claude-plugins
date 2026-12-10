@@ -54,8 +54,10 @@ Today is {today}.
    to the wrong thing). Without the file, skip this step.
 
 5. **Principles.** If `{workdir}/brain/Human-input/principles.md` exists (from
-   chap-first-brain: what the team believes and has decided, one numbered entry
-   each with a Source and a Status), read it and check it against the pages of your
+   chap-first-brain: what the team believes and has decided, a synced copy of
+   `principles.yaml` in dhis2-chap/user-stories; each entry opens with the principle
+   in bold and ends with a line giving its `id` and whether it is `current` or
+   `proposed`), read it and check its `current` entries against the pages of your
    sources, in both directions:
    - **A page contradicts an entry** (rule `principle-conflict`): the page tells the
      reader to do, or states as fact, something an entry rules out, for example
@@ -64,12 +66,12 @@ Today is {today}.
      the entry. Quote the page and the entry in `evidence`.
    - **An entry looks wrong** (rule `principle-doubt`): the docs or the code describe,
      as current and deliberate, something an entry says we do not do (a documented
-     feature, a default, a documented process), or the entry's Source is a page that
-     no longer says it. Low. Quote both sides; the suggestion is to confirm or change
+     feature, a default, a documented process). Low. Quote both sides; the suggestion is to confirm or change
      the entry, not the docs. This is the one place the review questions the team's
      own material rather than the product docs.
-   Skip entries whose Status is `proposal`. For entries marked `to confirm`, report
-   as usual but set `confidence: likely` and name the status in `evidence`. Report
+   Use only entries marked `current`, and name the entry by its `id`. Skip every
+   `proposed` entry: it is not a team position and may be wrong, so nothing is
+   checked against it. Report
    each entry once, with every page in `where`. Without the file, skip this step.
 
 Report disagreements between pages (within one source or across sources). Leave

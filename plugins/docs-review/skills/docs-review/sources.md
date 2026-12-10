@@ -79,10 +79,11 @@ The review reads three things from it, and reviews none of them as docs:
   not used.
 - `Human-input/principles.md`: what the team believes and has decided (for example
   that countries evaluate their own models, or that baseline models need no
-  configuration), one entry each with a source and a status. The overlap reviewers
-  check the docs against it, and also say when an entry itself looks wrong next to
-  what the docs or code show. Entries with status `proposal` are not used; entries
-  marked `to confirm` give findings with confidence `likely`.
+  configuration), a synced copy of `principles.yaml` in dhis2-chap/user-stories,
+  each entry marked `current` or `proposed`. The overlap reviewers check the docs
+  against the `current` entries, and also say when such an entry itself looks wrong
+  next to what the docs or code show. `proposed` entries are not team positions and
+  are not used.
 - `Human-AI-collaboration/Reports/`: earlier documentation reviews, the files whose
   names contain `qcDoc`. The journey reviewers say whether the problems those
   reports raised on their path are fixed.
