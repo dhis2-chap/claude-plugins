@@ -133,7 +133,8 @@ and reuse the result.
 
 Before showing any draft, check CTI for two things:
 
-1. **The same meeting captured before** (by this session or a teammate):
+1. **The same meeting captured before** (by this session or a teammate;
+   skip this check when no meeting is set):
    `project = CTI AND "Meeting date" = "<date>" AND "Meeting type" = "<type>"`,
    and for `Other`, keep the ones whose first description line names the
    same meeting (either form above, case-insensitive).
@@ -162,8 +163,10 @@ or "AP: I'll send the slides to the partners".
 
 1. Take the summary from the user's words (see "Summary"), and resolve the
    owner (see "People").
-2. If the user named no meeting, ask once which meeting it came from (type
-   and date). If there was none, leave both meeting fields empty.
+2. Set the meeting fields only when the user named the meeting, or it is
+   clear from the conversation which meeting the action point came from.
+   Otherwise leave both empty and do not ask: most single action points
+   need no meeting.
 3. Run the duplicate check.
 4. Show a one-line draft, for example:
    `Review CLIM-1904 · assignee <Display Name> · Planning meeting, 16 Nov 2026 · no related open tasks`
@@ -203,15 +206,15 @@ The notes come in one of three ways:
 
 ### Meeting fields
 
-A batch is almost always one meeting. Ask once, in one short question, for
-the meeting type and date, and apply them to every task in the run:
+A batch is almost always one meeting. Take the meeting type and date from
+what the user said or from the notes (a heading like "Planning meeting 16
+Nov 2026"), apply them to every task in the run, and show them at the top
+of the draft so the user can correct them. Do not ask for them:
 
-- Propose the date when the notes have one (a heading like "Status meeting
-  16 Nov 2026"); otherwise ask.
-- Do not guess the type from the notes. When the user's answer is not a
-  picklist value, offer the closest match and `Other`. For `Other`, keep
-  the meeting name the user gave for the description line.
-- If the user skips one, leave it unset.
+- A meeting name that is not a picklist value is `Other`. Keep the name
+  for the description line.
+- When neither the user nor the notes name a meeting or a date, leave that
+  field unset.
 
 ### What counts as an action point
 
@@ -234,6 +237,8 @@ Start with the meeting and the notes you used:
 ```
 Meeting: Planning, 16 Nov 2026 (notes: <document and section, or "pasted">)
 ```
+
+Write `Meeting: none given` when the meeting fields are left unset.
 
 Then a numbered list:
 
