@@ -1,6 +1,6 @@
 ---
 name: jira-audit
-description: "Use when the user wants to audit, clean up or sanity-check CLIM Jira against what has actually been done in the chap repos: wrong statuses (done but open, In Review without a PR, stale In Progress), outdated epic/issue descriptions, duplicates, missing components, open epics not linked from an initiative on the team roadmap page, epics and ROADMAP ideas that look like the same work but are not linked, roadmap ideas with no epic or with the wrong link type. Produces a shareable HTML report with tiered proposed changes and applies the ones the user approves. Triggers on \"audit jira\", \"go through jira\", \"check jira against PRs\", \"jira cleanup\", \"sprint audit\", \"link epics to roadmap ideas\", \"apply tier 1\"."
+description: "Use when the user wants to audit, clean up or sanity-check CLIM Jira against what has actually been done in the chap repos: wrong statuses (done but open, In Review without a PR, stale In Progress), outdated epic/issue descriptions, duplicates, missing components, issues carried through more than three sprints, open epics not linked from an initiative on the team roadmap page, epics and ROADMAP ideas that look like the same work but are not linked, roadmap ideas with no epic or with the wrong link type. Produces a shareable HTML report with tiered proposed changes and applies the ones the user approves. Triggers on \"audit jira\", \"go through jira\", \"check jira against PRs\", \"jira cleanup\", \"sprint audit\", \"link epics to roadmap ideas\", \"apply tier 1\"."
 metadata:
   internal: true
 ---
@@ -65,7 +65,7 @@ Write `WORKDIR/config.json`:
   "org": "dhis2-chap",
   "code_repos": ["chap-core", "chap-frontend", "chap-blocks", "chapkit", "servicekit", "chapkit-images", "chap-marketplace", "chap-devops", "chap-checker"],
   "support_repos": ["chap-site", "climate-sre", "chap_benchmarking"],
-  "snapshot": "<ISO timestamp>", "stale_days": 28,
+  "snapshot": "<ISO timestamp>", "stale_days": 28, "long_sprints": 3,
   "done_statuses": ["Done", "Closed"],
   "todo_statuses": ["Backlog", "To Do", "Selected for Development"],
   "keywords": ["chap", "chap-core", "chapkit", "servicekit", "chap-devops", "chap-blocks", "modeling app", "modelling app", "modeling platform", "backtest", "prediction", "evaluation", "model template", "modeling package", "marketplace", "benchmark"],

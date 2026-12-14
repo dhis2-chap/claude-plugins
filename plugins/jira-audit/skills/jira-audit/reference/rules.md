@@ -28,6 +28,7 @@
 | H2 | In Progress / In Review with no assignee | script, note | Note |
 | H3 | Open, only in closed sprints | script, note | Note |
 | H4 | Open Task/Story/Bug with no epic | script, note | Note |
+| H5 | Open, in the active sprint, and in more than `long_sprints` sprints (default 3) counting the active one. Shown in its own section of the report, "Long in the sprint", since it is a question for sprint planning: backlog, split, or blocked? | script, note | Note |
 
 Mechanical S1/S2/S3/S5/E1 hits on an issue a reviewer read are dropped at merge
 time: the reviewer either wrote their own finding or refuted the hint.
@@ -87,3 +88,7 @@ reviewer to have read the PR against the issue text.
   2026-12-14 gave 25 rows, 18 of them with no similar idea at all and none with a proposed
   change. R2 now lists an epic only when an idea with similar text exists. The requirement
   runs the other way (R3): an idea taken onto the roadmap should have an epic.
+- Issues that stay in sprint after sprint are a sign that they may not belong in the sprint. H5
+  lists the open issues in the active sprint that have been in more than three sprints; on
+  2026-12-14 that was 10 of the 26 open issues in the active sprint. Epics are included: an
+  epic that sits in a sprint is carried over until all of it is done.

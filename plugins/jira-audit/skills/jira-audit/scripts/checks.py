@@ -13,6 +13,7 @@ from datetime import datetime, timedelta
 cfg = json.load(open("config.json"))
 NOW = datetime.fromisoformat(cfg["snapshot"])
 STALE = timedelta(days=cfg["stale_days"])
+LONG_SPRINTS = cfg.get("long_sprints", 3)
 DONE = set(cfg["done_statuses"])
 TODO = set(cfg["todo_statuses"])
 KEYWORDS = re.compile(r"\b(" + "|".join(re.escape(w) for w in cfg["keywords"]) + r")\b", re.I)
@@ -66,6 +67,11 @@ for key, d in issues.items():
             why = f"parent epic in scope: {d['parent']}" if parent_in else "keyword match in summary/description"
             add(key, "C1", "No component but looks related", [why], "add_component:?", "Medium")
         continue
+
+    # Epics too: an epic that sits in a sprint is carried over until all of it is done.
+    been_in = [s["name"] for s in d["sprints"] if s["state"] in ("active", "closed")]
+    if is_open and any(s["state"] == "active" for s in d["sprints"]) and len(set(been_in)) > LONG_SPRINTS:
+        add(key, "H5", f"in the active sprint, and in {len(set(been_in))} sprints counting it", ["sprints: " + ", ".join(been_in)], "none", "Note")
 
     if d["type"] == "Epic":
         if is_open and roadmap is not None and key not in roadmap:

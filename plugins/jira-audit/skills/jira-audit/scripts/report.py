@@ -33,7 +33,7 @@ RULES = {
     "D1": "Description outdated or wrong", "D2": "Description empty or too thin", "D3": "Description superseded",
     "U1": "Duplicate", "U2": "Overlap or unlinked follow-up", "C1": "No component",
     "R1": "Epic not on the roadmap page", "R2": "Epic with a similar roadmap idea that does not link it", "R3": "Roadmap idea without an epic", "R4": "Idea linked to its epic without the delivery link",
-    "H1": "Assignee differs from PR author", "H2": "Active but unassigned", "H3": "Open, only in closed sprints", "H4": "No epic",
+    "H1": "Assignee differs from PR author", "H2": "Active but unassigned", "H3": "Open, only in closed sprints", "H4": "No epic", "H5": "Long in the sprint",
 }
 CONF_ORDER = {"High": 0, "Medium": 1, "Low": 2, "Note": 3}
 TIER_TXT = {
@@ -159,9 +159,10 @@ epic_f = [f for f in sub if f["rule"] == "E3"] + [f for f in mech if f["rule"] i
 desc_f = [f for f in sub if f["rule"][0] == "D"]
 comp_f = [f for f in mech if f["rule"] == "C1"]
 roadmap_f = [f for f in mech if f["rule"][0] == "R" and f["confidence"] != "Note"]
-hyg = [f for f in mech if f["rule"][0] == "H" or f["rule"] == "E4" or (f["rule"] == "E1" and f["confidence"] == "Note")]
+long_f = [f for f in mech if f["rule"] == "H5"]
+hyg = [f for f in mech if (f["rule"][0] == "H" and f["rule"] != "H5") or f["rule"] == "E4" or (f["rule"] == "E1" and f["confidence"] == "Note")]
 by_conf = Counter(f["confidence"] for f in sub + dups)
-by_cat = {"Status": len(status_f), "Epics": len(epic_f), "Descriptions": len(desc_f), "Duplicates": len(dups), "Component": len(comp_f), "Roadmap": len(roadmap_f)}
+by_cat = {"Status": len(status_f), "Epics": len(epic_f), "Descriptions": len(desc_f), "Duplicates": len(dups), "Component": len(comp_f), "Roadmap": len(roadmap_f), "Long in sprint": len(long_f)}
 proposed = [f for f in allf if f["_id"]]
 
 
@@ -171,6 +172,20 @@ def prop_table(t):
                 f'<td><span class="rule">{f["rule"]}</span> {esc(f["title"])}</td><td>{conf_pill(f["confidence"])}</td></tr>' for f in fs)
     return (f'<h3>Tier {t}<span class="cnt">{len(fs)}</span></h3><p class="lead muted">{TIER_TXT[t]}</p>'
             f'<div class="tw"><table><thead><tr><th>ID</th><th>Issue</th><th>Action</th><th>Why</th><th>Confidence</th></tr></thead><tbody>{r}</tbody></table></div>')
+
+
+def sprints_of(k):
+    sp = [s for s in issues[k]["sprints"] if s["state"] in ("active", "closed")]
+    return [s["name"] for s in sp if s["state"] == "active"] + [s["name"] for s in sp if s["state"] == "closed"]
+
+
+def long_table(fs):
+    if not fs:
+        return '<p class="muted">Nothing found.</p>'
+    fs = sorted(fs, key=lambda f: (-len(set(sprints_of(f["key"]))), int(f["key"].split("-")[1])))
+    r = "".join(f'<tr><td>{key_cell(f["key"])}{status_pill(f["key"])}</td><td>{esc(issues[f["key"]]["type"])}</td>'
+                f'<td>{len(set(sprints_of(f["key"])))}</td><td class="muted">{esc(", ".join(sprints_of(f["key"])))}</td></tr>' for f in fs)
+    return f'<div class="tw"><table><thead><tr><th>Issue</th><th>Type</th><th>Sprints</th><th>Which sprints (active first)</th></tr></thead><tbody>{r}</tbody></table></div>'
 
 
 hyg_by = defaultdict(list)
@@ -245,6 +260,9 @@ p.lead{{max-width:72ch}} .method{{max-width:76ch}} .method li{{margin:4px 0}} :f
 <h2>Status mismatches<span class="cnt">{len(status_f)}</span></h2>
 <p class="lead muted">S1 open but a merged PR delivers it. S2 In Review with no open PR. S3 In Progress and no activity for {cfg["stale_days"]} days. S4 Done, but its PRs were never merged. S5 not started but has a PR. S6 delivered by a PR that never cited the key.</p>
 {table(status_f)}
+<h2>Long in the sprint<span class="cnt">{len(long_f)}</span></h2>
+<p class="lead muted">Open issues in the active sprint that have been in more than {cfg.get("long_sprints", 3)} sprints, counting the active one. An issue carried from sprint to sprint may belong in the backlog, need splitting, or be blocked. Listed for the sprint planning; no change is proposed.</p>
+{long_table(long_f)}
 <h2>Epics<span class="cnt">{len(epic_f)}</span></h2>
 {table(epic_f)}
 <h2>Descriptions<span class="cnt">{len(desc_f)}</span></h2>
