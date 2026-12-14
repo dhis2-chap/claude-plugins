@@ -94,19 +94,19 @@ for j, ik in enumerate(ikeys):
     elif cands:
         add(ik, "R3", f"{idea['status']} idea with a similar open epic that is not linked", ev, "none", "Low", other=cands[0][0])
 
-# R2: open epic no idea links to.
+# R2: open epic that no idea links, although an idea with similar text exists.
+# An epic does not have to come from an idea, so one with no similar idea is not a finding.
 for i, ek in enumerate(ekeys):
     if epic_ideas.get(ek):
         continue
     cands = candidates(sim[i], ikeys, ideas)
     if not cands:
-        add(ek, "R2", "open epic not linked from any roadmap idea", ["no similar idea found"], "none", "Note")
         continue
     best = cands[0]
     if best[1] >= STRONG:
-        add(ek, "R2", f"open epic not linked from any roadmap idea; {best[0]} looks like the one", fmt(cands), f"link_implements:{best[0]}", "Medium", other=best[0])
+        add(ek, "R2", f"roadmap idea {best[0]} looks like this epic's, but does not link it", fmt(cands), f"link_implements:{best[0]}", "Medium", other=best[0])
     else:
-        add(ek, "R2", "open epic not linked from any roadmap idea", fmt(cands), "none", "Low", other=best[0])
+        add(ek, "R2", "similar roadmap idea that does not link this epic", fmt(cands), "none", "Low", other=best[0])
 
 json.dump(findings, open(OUT, "w"), indent=1)
 print(f"ideas {len(ideas)} (active {sum(1 for d in ideas.values() if d['status'] in ACTIVE)}), open epics in scope {len(epics)}, "

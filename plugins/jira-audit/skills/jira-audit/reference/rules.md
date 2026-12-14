@@ -15,7 +15,7 @@
 | E3 | Epic description no longer matches its children | reviewer | Medium |
 | E4 | Open epic with no children | script, note only | Note |
 | R1 | Open epic not listed under any initiative on the roadmap page (`roadmap.md`) | script; adding it to the page is up to the team | Medium |
-| R2 | Open epic that no idea in the ROADMAP project links (`roadmap_ideas.jsonl`); the evidence names ideas with similar text | script (`roadmap.py`); a strong match proposes `link_implements:<idea>` | Medium with a strong match, Low with weak candidates, Note with none |
+| R2 | Open epic that no idea in the ROADMAP project links (`roadmap_ideas.jsonl`), although an idea with similar text exists; the evidence names those ideas. An epic does not have to come from an idea, so an epic with no similar idea is not a finding | script (`roadmap.py`); a strong match proposes `link_implements:<idea>` | Medium with a strong match, Low with weak candidates |
 | R3 | ROADMAP idea with no CLIM epic linked. Ideas in `roadmap_delivery_statuses` (taken onto the roadmap) should have one; earlier-stage ideas are only listed when a similar open epic exists | script; a strong match proposes `link_implements:<epic>` | Medium / Low |
 | R4 | ROADMAP idea linked to a CLIM epic with `Relates` or another type instead of the delivery link (`roadmap_delivery_link`), so the idea shows no delivery progress | script | High |
 | D1 | Description claims (paths, endpoints, commands, "currently X") no longer match master or merged PRs | reviewer, with a `file:line` or PR as evidence | Medium/High |
@@ -76,7 +76,14 @@ reviewer to have read the PR against the issue text.
   except three (0.10-0.20), and the best unlinked pairs scored 0.20-0.24 and were all real
   matches on reading, while pairs at 0.15-0.17 were mostly noise. Hence `STRONG` 0.30 (propose
   the link, tier 2) and `WEAK` 0.18 (list as a candidate). Word TF-IDF separated the two groups
-  worse. Expect a Low R2/R3 row for most unlinked epics and ideas; the candidates are there to
-  be read, not applied.
+  worse. The candidates on a Low R2/R3 row are there to be read, not applied.
 - Ideas are selected by Product Areas (`cf[10216]`) or Domain (`cf[10566]`), which
   `write-roadmap-idea` always sets. An idea without either field is invisible to R3 and R4.
+
+## Lessons from the sprint run of 2026-12-14
+
+- An epic does not have to come from a roadmap idea: maintenance, fixes and follow-ups are
+  epics without ever being ideas. R2 used to list every open epic that no idea links, which on
+  2026-12-14 gave 25 rows, 18 of them with no similar idea at all and none with a proposed
+  change. R2 now lists an epic only when an idea with similar text exists. The requirement
+  runs the other way (R3): an idea taken onto the roadmap should have an epic.

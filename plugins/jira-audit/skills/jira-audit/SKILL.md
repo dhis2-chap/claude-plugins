@@ -1,6 +1,6 @@
 ---
 name: jira-audit
-description: "Use when the user wants to audit, clean up or sanity-check CLIM Jira against what has actually been done in the chap repos: wrong statuses (done but open, In Review without a PR, stale In Progress), outdated epic/issue descriptions, duplicates, missing components, open epics not linked from an initiative on the team roadmap page or from a ROADMAP idea, roadmap ideas with no epic or with the wrong link type. Produces a shareable HTML report with tiered proposed changes and applies the ones the user approves. Triggers on \"audit jira\", \"go through jira\", \"check jira against PRs\", \"jira cleanup\", \"sprint audit\", \"link epics to roadmap ideas\", \"apply tier 1\"."
+description: "Use when the user wants to audit, clean up or sanity-check CLIM Jira against what has actually been done in the chap repos: wrong statuses (done but open, In Review without a PR, stale In Progress), outdated epic/issue descriptions, duplicates, missing components, open epics not linked from an initiative on the team roadmap page, epics and ROADMAP ideas that look like the same work but are not linked, roadmap ideas with no epic or with the wrong link type. Produces a shareable HTML report with tiered proposed changes and applies the ones the user approves. Triggers on \"audit jira\", \"go through jira\", \"check jira against PRs\", \"jira cleanup\", \"sprint audit\", \"link epics to roadmap ideas\", \"apply tier 1\"."
 metadata:
   internal: true
 ---

@@ -32,7 +32,7 @@ RULES = {
     "E1": "Epic open, all children done", "E2": "Epic done, children open", "E3": "Epic text no longer matches children", "E4": "Epic with no children",
     "D1": "Description outdated or wrong", "D2": "Description empty or too thin", "D3": "Description superseded",
     "U1": "Duplicate", "U2": "Overlap or unlinked follow-up", "C1": "No component",
-    "R1": "Epic not on the roadmap page", "R2": "Epic not linked from a roadmap idea", "R3": "Roadmap idea without an epic", "R4": "Idea linked to its epic without the delivery link",
+    "R1": "Epic not on the roadmap page", "R2": "Epic with a similar roadmap idea that does not link it", "R3": "Roadmap idea without an epic", "R4": "Idea linked to its epic without the delivery link",
     "H1": "Assignee differs from PR author", "H2": "Active but unassigned", "H3": "Open, only in closed sprints", "H4": "No epic",
 }
 CONF_ORDER = {"High": 0, "Medium": 1, "Low": 2, "Note": 3}
@@ -159,7 +159,7 @@ epic_f = [f for f in sub if f["rule"] == "E3"] + [f for f in mech if f["rule"] i
 desc_f = [f for f in sub if f["rule"][0] == "D"]
 comp_f = [f for f in mech if f["rule"] == "C1"]
 roadmap_f = [f for f in mech if f["rule"][0] == "R" and f["confidence"] != "Note"]
-hyg = [f for f in mech if f["rule"][0] == "H" or f["rule"] == "E4" or (f["rule"] in ("E1", "R2") and f["confidence"] == "Note")]
+hyg = [f for f in mech if f["rule"][0] == "H" or f["rule"] == "E4" or (f["rule"] == "E1" and f["confidence"] == "Note")]
 by_conf = Counter(f["confidence"] for f in sub + dups)
 by_cat = {"Status": len(status_f), "Epics": len(epic_f), "Descriptions": len(desc_f), "Duplicates": len(dups), "Component": len(comp_f), "Roadmap": len(roadmap_f)}
 proposed = [f for f in allf if f["_id"]]
@@ -177,7 +177,7 @@ hyg_by = defaultdict(list)
 for f in hyg:
     hyg_by[f["rule"]].append(f)
 hyg_html = ""
-for r in ("E4", "E1", "R2", "H2", "H1", "H3", "H4"):
+for r in ("E4", "E1", "H2", "H1", "H3", "H4"):
     fs = sorted(hyg_by.get(r, []), key=lambda f: int(f["key"].split("-")[1]))
     if fs:
         items = ", ".join(f'<a href="{JIRA}{f["key"]}" target="_blank" rel="noopener">{f["key"]}</a>' + (f' <span class="muted">({esc(f["title"])})</span>' if r in ("H1", "H3", "E1") else "") for f in fs)
@@ -257,7 +257,7 @@ p.lead{{max-width:72ch}} .method{{max-width:76ch}} .method li{{margin:4px 0}} :f
 <p class="lead muted">Open issues with no component whose text or parent epic points at the audited area. They are invisible on component-filtered boards.</p>
 {table(comp_f)}
 <h2>Roadmap<span class="cnt">{len(roadmap_f)}</span></h2>
-<p class="lead muted">R1 open epics that no initiative on the <a href="{cfg["jira_url"].rstrip("/")}/wiki/spaces/Climate/pages/{cfg.get("roadmap_page_id", "")}" target="_blank" rel="noopener">roadmap page</a> lists. R2 open epics that no idea in the <a href="{cfg["jira_url"].rstrip("/")}/browse/{cfg.get("roadmap_project", "ROADMAP")}" target="_blank" rel="noopener">{cfg.get("roadmap_project", "ROADMAP")}</a> project links; the evidence names ideas with similar text. R3 ideas taken onto the roadmap with no epic delivering them (Medium), or earlier-stage ideas with a similar unlinked epic (Low). R4 ideas linked to their epic with "Relates" or another type instead of "{cfg.get("roadmap_delivery_link", "Polaris work item link")}", so the idea shows no delivery progress. Listed for every open epic and idea, not only the sprints. Epics without a similar idea are under Hygiene notes.</p>
+<p class="lead muted">R1 open epics that no initiative on the <a href="{cfg["jira_url"].rstrip("/")}/wiki/spaces/Climate/pages/{cfg.get("roadmap_page_id", "")}" target="_blank" rel="noopener">roadmap page</a> lists. R2 open epics that no idea in the <a href="{cfg["jira_url"].rstrip("/")}/browse/{cfg.get("roadmap_project", "ROADMAP")}" target="_blank" rel="noopener">{cfg.get("roadmap_project", "ROADMAP")}</a> project links, although an idea with similar text exists; the evidence names those ideas. An epic does not need an idea, so epics with no similar idea are not listed. R3 ideas taken onto the roadmap with no epic delivering them (Medium), or earlier-stage ideas with a similar unlinked epic (Low). R4 ideas linked to their epic with "Relates" or another type instead of "{cfg.get("roadmap_delivery_link", "Polaris work item link")}", so the idea shows no delivery progress. Listed for every open epic and idea, not only the sprints.</p>
 {table(roadmap_f, ("id", "key", "other", "finding", "action", "conf"))}
 <h2>Hygiene notes<span class="cnt">{len(hyg)}</span></h2>
 <p class="lead muted">Mechanical only, no judgement applied. Listed for completeness.</p>
