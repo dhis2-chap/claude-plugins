@@ -37,6 +37,13 @@ repo has none, ask.
    before creating or editing anything in Jira. Never create an epic without an approved draft.
 6. **Check your sources.** Before showing a draft, read any issue you refer
    to and any file you name, so keys, paths and claims are correct.
+7. **Make changes to other people's work visible.** Anyone on the team may
+   edit a description directly; do not ask the owner first. When the reporter
+   or the assignee is someone other than the human you work for, add a
+   `## Changes from the previous version (<date>)` section that says what
+   changed, why, and who asked for it, also on an ordinary issue. Then add a
+   short comment saying that the description was changed and why. Skip both
+   for small fixes such as a typo or a link.
 
 ## Core questions
 
