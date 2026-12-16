@@ -68,6 +68,21 @@ Produce **one report per group**, split by Jira component:
 9. **Cross-team** (same text in both reports): dependencies one group is waiting on, items shared by both groups, duplicated work, items that fell between the groups or outside both, one group getting most of the attention.
 10. **Suggestions for next sprint**: 3–5 concrete, actionable suggestions (e.g. finish X before pulling new work, close or re-scope a languishing item, route a recurring side-request into the backlog, rebalance attention to an objective with no progress). These feed sprint planning.
 
+## 2b. GeoService report: built around User Stories
+
+GeoService plans its work as **User Story** issues (issue type `User Story`, not `Story`), not epics. A story has no children; it is linked to "how" epics and tasks with the "is implemented by" link (Polaris work item link), plus `relates to` / `blocks`. So the GeoService report replaces sections 2–10 above with these (the Chap report keeps them):
+
+1. **Headline**: one bullet per story in the sprint (what's built, what's left), whether the stories' audiences are chosen, `done of total` at close, share of done work under a story's linked items.
+2. **User Stories**: one `###` per User Story in the sprint (`issuetype = "User Story"`), with status, priority, how many sprints it has been in, and whether it was carried over. Then:
+   - **Done when** table: one row per item in the story's "Done when", with ✅ / ◐ / ❌ / ? and the evidence (linked issue, its status, date). Never mark an item met without evidence in Jira.
+   - **Linked items** table: Linked | Status | Done this sprint | Still open. Follow every link, then the children of each linked epic or task (`parent in (...)`), and sub-tasks. "Done this sprint" = resolved between sprint start and close, split into "In sprint" and "Outside sprint" (by the Sprint field). Items done hours after close go in "In sprint" marked "just after close".
+   - **Flags**: how-epics Done but story open; linked epics still Backlog while work moves; no issue for a remaining "Done when" step; related work in the sprint that is **not linked** to the story (say which and suggest linking); linked epics with no "Done when".
+3. **Completed issues**: table Epic | Story (via link, or —) | Done, covering every issue done at close; then "done just after close" and "done outside the sprint under a story's linked epics".
+4. **Not finished**: carried over (Issue | Epic | Status) and closed-not-done.
+5. **Suggestions for next sprint**: 3–5, aimed at moving the stories.
+
+Count issues with a GeoService component in the sprint; sub-tasks count under their parent, epics are left out. Judge "done" at the sprint's `completeDate`, not the time of reading.
+
 ## 3. Output
 
 - Write the two reports to `reports/sprint-review-<YYYY-MM-DD>-chap.md` and `reports/sprint-review-<YYYY-MM-DD>-geoservice.md` (Friday's date), and give me a short summary of each in chat.
