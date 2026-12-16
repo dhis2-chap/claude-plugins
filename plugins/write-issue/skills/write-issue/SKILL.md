@@ -32,9 +32,14 @@ repo has none, ask.
    the issue with a title and a one-line placeholder body, for example
    "Description to be written by <name>", or "Scope not yet defined" if no
    one is named. A placeholder is better than a made-up description.
-5. **Draft first.** Show the full draft (title, description, type, and
-   the fields the repo's Jira instructions require) and wait for approval
-   before creating or editing anything in Jira. Never create an epic without an approved draft.
+5. **Draft first.** Show the full draft (title, description, type, links,
+   and the fields the repo's Jira instructions require) and wait for the
+   human to say yes to that draft before creating or editing anything in
+   Jira. A request to create an issue ("make a task for this and assign it
+   to me") is not approval of the text: draft it, show it, then wait.
+   "Looks good" and "go ahead" count; silence does not. This applies to
+   tasks and bugs as much as to epics, and to edits of an existing
+   description.
 6. **Check your sources.** Before showing a draft, read any issue you refer
    to and any file you name, so keys, paths and claims are correct.
 7. **Make changes to other people's work visible.** Anyone on the team may
