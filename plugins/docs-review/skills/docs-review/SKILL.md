@@ -142,9 +142,12 @@ python3 report.py
 
 The report opens with the journey outcomes (one row per reader), the counts, a
 "Fix first" list (High findings with the widest reach) and an "Easy fixes" list
-(`effort: small` and `confidence: confirmed`). If `report.py` prints findings
-without effort or confidence, a reviewer skipped the fields: send that subagent
-back to set them, or set them yourself if you did the job.
+(`effort: small` and `confidence: confirmed`), and a "What the fix needs" table
+that counts findings by `facts`: found (an agent can draft the fix), not found (a
+person supplies the facts) and decision (the team decides first). If `report.py`
+prints findings without effort, confidence or facts, a reviewer skipped the
+fields: send that subagent back to set them, or set them yourself if you did the
+job. Findings from `structure.py` are not counted there.
 
 Before publishing, verify two or three "Fix first" findings and one or two easy fixes
 yourself against the clones (open the file and line, confirm the claim). Drop or

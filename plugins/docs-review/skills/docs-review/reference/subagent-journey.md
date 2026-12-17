@@ -41,7 +41,8 @@ Today is {today}.
    each as `journey-fork`: quote where each way is presented, and say that
    nothing on the path tells the reader how to choose. It is Medium, or High when
    one of the ways cannot be completed. The fix needs a decision by the team, so
-   `effort` is `large`; do not suggest which way to recommend. Then continue on
+   `effort` is `large` and `facts` is `decision`; do not suggest which way to
+   recommend. Then continue on
    the way the reader would most likely take, the one presented first, and note
    that choice in the path.
 5. Stop when the goal is reached or the reader would be stuck. A dead end that
@@ -64,7 +65,10 @@ Write `{workdir}/findings_journey_<first number>.json` (findings format,
 `where` and,
 in `evidence`, the path taken so far as one string ("newcomer.md -> minimalist_example
 README -> ..."). Set `journey` to the journey's number
-on every finding. Add one finding with `rule: "journey-summary"`, `severity: "Low"`,
+on every finding, and `effort`, `confidence` and `facts` as `findings.md` defines
+them on every finding except the summary. For a gap, `facts` says whether the
+missing step can be written from the code: look before you answer, and list where
+you looked in `facts_where`. Add one finding with `rule: "journey-summary"`, `severity: "Low"`,
 per journey, with `outcome` set to `reached`, `reached with gaps` or `stuck`, a title
 that says the outcome and where, and the full path as evidence. The report opens with
 these summaries. Validate that it parses.

@@ -87,8 +87,11 @@ reads the stories repo:
   candidate for `primary`), a missing story to consider,
   a GeoService story to copy over.
 
-Set `effort` and `confidence` as `findings.md` defines them. A proposed new story
-is `effort: small` only when the suggestion contains the full story.
+Set `effort`, `confidence` and `facts` as `findings.md` defines them. A proposed new
+story is `effort: small` only when the suggestion contains the full story. Whether a
+story should change, go or be added is a decision by the team, so `facts` is
+`decision` unless the fix is a plain correction such as a `starts_at` path that
+moved.
 
 ## Output
 

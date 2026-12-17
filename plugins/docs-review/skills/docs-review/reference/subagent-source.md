@@ -68,8 +68,11 @@ your reply.
 ## Output
 
 Write `{workdir}/findings_src_<group>.json` (a JSON list in the findings format, `check`
-set to `code` or `structure`). Set `effort` and `confidence` on every finding as
-`findings.md` defines them. Validate that it parses. Name any helper script
+set to `code` or `structure`). Set `effort`, `confidence` and `facts` on every
+finding as `findings.md` defines them. For something undocumented, `facts_where`
+points at the code a writer would document it from; if the code does not show what
+it is for or how a user is meant to use it, it is `not-found`. Validate that it
+parses. Name any helper script
 `src_<group>_*.py`.
 
 Reply with only: counts by check and severity, pages reviewed, pages skipped, and any
