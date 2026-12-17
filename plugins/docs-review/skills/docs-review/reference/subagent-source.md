@@ -53,6 +53,15 @@ selected.
 placeholders or near empty, a section whose title promises something the pages do
 not cover, and READMEs that do not say what the repo is for or how to start.
 
+A page whose frontmatter has a `page_type` field (`tutorial`, `how-to`, `reference`,
+`explanation` or `landing`) promises to keep the contract of that type. The contracts
+are in the table under "Page types" in `{skill_dir}/../write-docs/SKILL.md`. Report a
+page that breaks its contract (rule `page-type-broken`): a how-to that repeats the
+option list of a reference page, a reference page that leaves out options the code
+has, a tutorial that stops to offer choices. Medium when the reader is misled or
+something is missing, else Low. A page without the field is not classified yet and
+is not a finding.
+
 For the `examples` group (many small repos): check that each README's run
 instructions match the repo (files, commands, MLproject or chapkit config) and say
 which chap-core version or workflow they target if the repo depends on one. Note
