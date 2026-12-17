@@ -18,6 +18,11 @@ repo_of.setdefault("user-stories", "dhis2-chap/user-stories")  # the stories rev
 CHECKS = {"journey": "Reader journeys", "code": "Docs vs code", "overlap": "Overlap between sources",
           "structure": "Structure and links"}
 SEV = ["High", "Medium", "Low"]
+EFFORT = ["small", "medium", "large"]
+# facts: what the fix needs. The value decides who can write the fix.
+FACTS = {"found": ("facts found", "The facts are in the code or another checkable source: an agent can draft the fix."),
+         "not-found": ("facts not found", "The reviewer looked and did not find them: a person confirms and supplies the facts."),
+         "decision": ("needs decision", "The team decides first: which way to recommend, which copy is the home.")}
 ENTRY_PAGE = re.compile(r"(README\.md|index\.md|getting[-_]started|newcomer|install|quickstart|setup|intro)", re.I)
 
 findings, seen, bad_files = [], {}, []
@@ -36,6 +41,9 @@ for path in sorted(glob.glob("findings_*.json")):
         f.setdefault("where", [])
         f.setdefault("effort", "")
         f.setdefault("confidence", "")
+        f["facts"] = f.get("facts") if f.get("facts") in FACTS else ""
+        f.setdefault("facts_where", [])
+        f["script"] = path == "findings_structure.json"  # written by structure.py, which sets no tags
         f["easy"] = f["effort"] == "small" and f["confidence"] == "confirmed"
         seen[key] = f
         findings.append(f)
@@ -86,7 +94,7 @@ for f in findings:
     by_check[f["check"]][key].append(f)
 
 def tags(f):
-    t = [x for x in (f.get("effort"), f.get("confidence")) if x]
+    t = [x for x in (f.get("effort"), f.get("confidence"), FACTS.get(f["facts"], ("",))[0]) if x]
     if f["easy"]:
         t.append("easy fix")
     return "".join(f' <span class="tag">{esc(x)}</span>' for x in t)
@@ -104,6 +112,8 @@ def item(f):
 
 # Journey table: one row per journey-summary finding
 journey_rows = ""
+dw_met = dw_total = 0
+dw_problems = []  # summaries whose done_when list is missing or does not match the story
 if "journey" in cfg["checks"]:
     summaries = {f.get("journey"): f for f in findings if f.get("rule") == "journey-summary"}
     for n, j in enumerate(cfg["journeys"], 1):
@@ -113,8 +123,16 @@ if "journey" in cfg["checks"]:
         outcome = (sm or {}).get("outcome") or ("not reviewed" if not sm else "see summary")
         oc = "stuck" if outcome.startswith("stuck") else ("gaps" if "gap" in outcome else "ok")
         anchor = journey_label(n).replace(" ", "-").replace(":", "")
+        items, marks = j.get("done_when") or [], (sm or {}).get("done_when")
+        if sm and (not isinstance(marks, list) or len(marks) != len(items)):
+            dw_problems.append(n)
+        met = sum(1 for m in marks if isinstance(m, dict) and m.get("met") is True) if isinstance(marks, list) else 0
+        if sm and n not in dw_problems:
+            dw_met, dw_total = dw_met + met, dw_total + len(items)
+        met_cell = f"{met} of {len(items)}" if sm and n not in dw_problems else "&middot;"
         journey_rows += (f'<tr><td><a href="#{esc(anchor)}">{esc(j["reader"])}</a></td><td>{esc(j["goal"])}</td>'
                          f'<td><span class="outcome outcome-{oc}">{esc(outcome)}</span></td>'
+                         f'<td class="num">{met_cell}</td>'
                          f'<td class="num">{len(blockers) or "&middot;"}</td></tr>')
 
 # Fix first: High findings ranked by reach
@@ -138,7 +156,24 @@ more_high = f'<p class="muted">{len(highs) - len(fix_first)} more High findings 
 easy = sorted((f for f in findings if f["easy"] and f.get("rule") != "journey-summary"),
               key=lambda f: (SEV.index(f["severity"]) if f["severity"] in SEV else 9, f.get("source", "")))
 easy_html = "".join(item(f) for f in easy)
-untagged = sum(1 for f in findings if not f.get("effort") or not f.get("confidence"))
+problems = [f for f in findings if f.get("rule") != "journey-summary"]
+untagged = sum(1 for f in problems if not f["script"] and not (f["effort"] and f["confidence"] and f["facts"]))
+
+# What the fix needs: findings by facts and effort
+def needs_row(label, note, items):
+    cells = "".join(f'<td class="num">{sum(1 for f in items if f["effort"] == e) or "&middot;"}</td>' for e in EFFORT)
+    return (f'<tr><th scope="row">{esc(label)}<span class="note">{esc(note)}</span></th>{cells}'
+            f'<td class="num total">{len(items) or "&middot;"}</td></tr>')
+
+
+needs_rows = "".join(needs_row(label.capitalize(), note, [f for f in problems if f["facts"] == k])
+                     for k, (label, note) in FACTS.items())
+scripted = [f for f in problems if f["script"]]
+unset = [f for f in problems if not f["script"] and not f["facts"]]
+if scripted:
+    needs_rows += needs_row("Found by a script", "Broken links and nav entries from structure.py: mechanical fixes.", scripted)
+if unset:
+    needs_rows += needs_row("Not set", "A reviewer left the field out.", unset)
 
 sections = []
 for c in CHECKS:
@@ -154,14 +189,23 @@ for c in CHECKS:
             shown = "".join(f"<li>{where_link(w)}</li>" for w in wheres[:8])
             more = f'<li class="muted">and {len(wheres) - 8} more</li>' if len(wheres) > 8 else ""
             ev = "".join(f"<li>{linkify(e)}</li>" for e in f.get("evidence", []))
+            fw = "".join(f"<li>{where_link(w)}</li>" for w in f["facts_where"])
+            dw = "".join(
+                f'<li><span class="tag">{"met" if m.get("met") is True else "not met"}</span> {esc(m.get("item"))}'
+                + (f' <span class="muted">{linkify(m.get("note"))}</span>' if m.get("note") else "")
+                + "".join(f' {where_link(w)}' for w in (m.get("where") or [])[:2]) + "</li>"
+                for m in (f.get("done_when") or []) if isinstance(m, dict))
+            fw_label = "Looked in" if f["facts"] == "not-found" else "Facts for the fix"
             rows.append(f"""
-<article class="finding" id="{f['id']}" data-sev="{esc(f['severity'])}" data-check="{esc(c)}" data-source="{esc(f.get('source', ''))}" data-easy="{'1' if f['easy'] else ''}">
+<article class="finding" id="{f['id']}" data-sev="{esc(f['severity'])}" data-check="{esc(c)}" data-source="{esc(f.get('source', ''))}" data-easy="{'1' if f['easy'] else ''}" data-facts="{esc(f['facts'])}">
   <header><span class="sev sev-{esc(f['severity']).lower()}">{esc(f['severity'])}</span>
   <h4>{esc(f['title'])}</h4><span class="rule">{esc(f.get('rule', ''))}{tags(f)}</span></header>
   <div class="detail">
     {f'<div><span class="label">Where</span><ul class="paths">{shown}{more}</ul></div>' if wheres else ''}
     {f'<div><span class="label">Evidence</span><ul>{ev}</ul></div>' if ev else ''}
     {f'<div><span class="label">Suggestion</span><p>{linkify(f.get("suggestion"))}</p></div>' if f.get('suggestion') else ''}
+    {f'<div><span class="label">{fw_label}</span><ul class="paths">{fw}</ul></div>' if fw else ''}
+    {f'<div><span class="label">Done when</span><ul>{dw}</ul></div>' if dw else ''}
   </div>
 </article>""")
         body.append(f'<div class="source-group"><h3 id="{esc(src).replace(" ", "-").replace(":", "")}">{esc(src)}</h3>{"".join(rows)}</div>')
@@ -265,6 +309,7 @@ td.total {{ font-weight: 500; }}
 .legend {{ display: flex; flex-wrap: wrap; gap: 6px 24px; margin: 0; font-size: .9rem; }}
 .legend div {{ display: flex; gap: 8px; align-items: baseline; }}
 .legend dd {{ margin: 0; color: var(--muted); }}
+.note {{ display: block; font-weight: 400; font-size: .85rem; color: var(--muted); max-width: 52ch; }}
 .tag {{ font: .72rem var(--mono); color: var(--muted); border: 1px solid var(--rule); border-radius: 4px; padding: 0 5px; margin-left: 6px; }}
 .list {{ margin: 0; padding-left: 22px; display: grid; gap: 6px; }}
 .list li {{ text-wrap: pretty; }}
@@ -286,9 +331,9 @@ td.total {{ font-weight: 500; }}
   </header>
   {f"""<section class="top">
     <h2>Reader journeys</h2>
-    <p class="lede">A reviewer followed the docs as each reader would, without running anything. Stuck means the goal cannot be reached from the docs.</p>
+    <p class="lede">A reviewer followed the docs as each reader would, without running anything. Stuck means the goal cannot be reached from the docs. Met counts the story's done_when items a reader could do from the docs{f": {dw_met} of {dw_total} over all journeys" if dw_total else ""}. That count is what to compare between reviews.</p>
     <div class="table-wrap"><table>
-      <thead><tr><th>Reader</th><th>Goal</th><th>Outcome</th><th>Blockers</th></tr></thead>
+      <thead><tr><th>Reader</th><th>Goal</th><th>Outcome</th><th>Met</th><th>Blockers</th></tr></thead>
       <tbody>{journey_rows}</tbody>
     </table></div>
   </section>""" if journey_rows else ""}
@@ -305,6 +350,14 @@ td.total {{ font-weight: 500; }}
     </dl>
     <p class="lede">Severity is impact on the reader. Each finding also carries <span class="tag">effort</span> (small, medium, large) and <span class="tag">confidence</span> (confirmed against code or a live resource, or likely from reading).</p>
   </section>
+  <section class="top">
+    <h2>What the fix needs</h2>
+    <p class="lede">Whether the fix can be written from what the reviewer found. This decides who can do it, whatever the effort.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Facts</th><th>Small</th><th>Medium</th><th>Large</th><th>Total</th></tr></thead>
+      <tbody>{needs_rows}</tbody>
+    </table></div>
+  </section>
   {f"""<section class="top">
     <h2>Fix first <span class="count">{len(fix_first)}</span></h2>
     <p class="lede">High findings with the widest reach: journey blockers, entry pages, and the same problem in several places.</p>
@@ -312,7 +365,7 @@ td.total {{ font-weight: 500; }}
   </section>""" if fix_first else ""}
   <section class="top">
     <h2>Easy fixes <span class="count">{len(easy)}</span></h2>
-    <p class="lede">Small effort and confirmed against the code or a live resource: a one-place edit with a known correct value.{f" {untagged} findings have no effort or confidence set and are not listed." if untagged else ""}</p>
+    <p class="lede">Small effort and confirmed against the code or a live resource: a one-place edit with a known correct value.{f" {untagged} findings from reviewers lack effort, confidence or facts." if untagged else ""}</p>
     {f'<ol class="list">{easy_html}</ol>' if easy else '<p class="muted empty">None.</p>'}
   </section>
   <div class="filters">
@@ -320,6 +373,7 @@ td.total {{ font-weight: 500; }}
     <label><input type="checkbox" id="f-medium" data-sev="Medium" checked> Medium</label>
     <label><input type="checkbox" id="f-low" data-sev="Low" checked> Low</label>
     <label><input type="checkbox" id="f-easy"> Easy fixes only</label>
+    <label>Fix needs <select id="f-facts"><option value="">All</option>{"".join(f'<option value="{k}">{esc(v[0])}</option>' for k, v in FACTS.items())}</select></label>
     <label>Source <select id="f-source"><option value="">All</option>{source_opts}</select></label>
   </div>
   {"".join(sections)}
@@ -329,11 +383,13 @@ td.total {{ font-weight: 500; }}
 const boxes = [...document.querySelectorAll('.filters input[type=checkbox]')];
 const sourceSel = document.getElementById('f-source');
 const easyBox = document.getElementById('f-easy');
+const factsSel = document.getElementById('f-facts');
 function apply() {{
   const sev = new Set(boxes.filter(b => b.checked && b.dataset.sev).map(b => b.dataset.sev));
   const src = sourceSel.value;
+  const facts = factsSel.value;
   document.querySelectorAll('.finding').forEach(el => {{
-    el.hidden = !sev.has(el.dataset.sev) || (src && el.dataset.source !== src) || (easyBox.checked && !el.dataset.easy);
+    el.hidden = !sev.has(el.dataset.sev) || (src && el.dataset.source !== src) || (easyBox.checked && !el.dataset.easy) || (facts && el.dataset.facts !== facts);
   }});
   document.querySelectorAll('.source-group').forEach(g => {{
     g.hidden = ![...g.querySelectorAll('.finding')].some(el => !el.hidden);
@@ -341,10 +397,15 @@ function apply() {{
 }}
 boxes.forEach(b => b.addEventListener('change', apply));
 sourceSel.addEventListener('change', apply);
+factsSel.addEventListener('change', apply);
 </script>
 """
 open("report.html", "w").write(page)
 by_sev = Counter(f["severity"] for f in findings)
+by_facts = Counter(f["facts"] for f in problems)
 print(f"report.html: {len(findings)} findings ("
       + ", ".join(f"{s}={by_sev.get(s, 0)}" for s in SEV) + f"), {len(easy)} easy fixes"
-      + (f", {untagged} without effort/confidence" if untagged else "") + (f"; unreadable: {bad_files}" if bad_files else ""))
+      + "; facts: " + ", ".join(f"{k}={by_facts.get(k, 0)}" for k in FACTS)
+      + (f"; done_when met {dw_met} of {dw_total}" if dw_total else "")
+      + (f"; journeys without a matching done_when list: {dw_problems}" if dw_problems else "")
+      + (f", {untagged} from reviewers without effort/confidence/facts" if untagged else "") + (f"; unreadable: {bad_files}" if bad_files else ""))

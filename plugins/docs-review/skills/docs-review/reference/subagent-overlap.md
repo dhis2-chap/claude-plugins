@@ -82,8 +82,10 @@ contradiction and say which side the code supports.
 ## Output
 
 Write `{workdir}/findings_overlap_<team>.json` (findings format, `check: "overlap"`,
-`where` listing every copy). Set `effort` and `confidence` on every finding as
-`findings.md` defines them. Validate that it parses.
+`where` listing every copy). Set `effort`, `confidence` and `facts` on every finding
+as `findings.md` defines them. For a contradiction, `facts` is `found` only when the
+code or another checkable source settles which side is right; which copy should be
+the home is a `decision`. Validate that it parses.
 
 Reply with only: number of topics mapped, counts by rule and severity, whether the
 terminology and principles files were used, and any problems. Do not paste the

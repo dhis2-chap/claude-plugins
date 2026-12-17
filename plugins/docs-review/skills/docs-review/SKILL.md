@@ -85,7 +85,7 @@ chap-first-brain clone fails, continue without it and say so in the reply. Its
 `Archive/` is in DVC and is not needed.
 Only stories that are current and primary are journeys. If `pick.py` warns that there are
 no journeys, say so in the reply and continue with the other checks.
-If `pick.py` warns that such stories start in a repo that is not in Sources, those
+If `pick.py` warns that such stories start in a repo or at a url that is not in Sources, those
 readers are not reviewed in any run: say so in the reply, with the story ids, and in
 step 4 propose a fix (the story's `starts_at` repo is out of date, or the repo should
 be added to Sources).
@@ -140,11 +140,15 @@ skipped in the reply.
 python3 report.py
 ```
 
-The report opens with the journey outcomes (one row per reader), the counts, a
+The report opens with the journey outcomes (one row per reader, with how many of
+the story's `done_when` items are met), the counts, a
 "Fix first" list (High findings with the widest reach) and an "Easy fixes" list
-(`effort: small` and `confidence: confirmed`). If `report.py` prints findings
-without effort or confidence, a reviewer skipped the fields: send that subagent
-back to set them, or set them yourself if you did the job.
+(`effort: small` and `confidence: confirmed`), and a "What the fix needs" table
+that counts findings by `facts`: found (an agent can draft the fix), not found (a
+person supplies the facts) and decision (the team decides first). If `report.py`
+prints findings without effort, confidence or facts, a reviewer skipped the
+fields: send that subagent back to set them, or set them yourself if you did the
+job. Findings from `structure.py` are not counted there.
 
 Before publishing, verify two or three "Fix first" findings and one or two easy fixes
 yourself against the clones (open the file and line, confirm the claim). Drop or
@@ -161,7 +165,8 @@ directory, copy the file to `docs-review-<today>.html` in the user's current
 directory so it survives the session, and give that path. Sharing is up to the
 user; do not upload it anywhere unless they ask.
 
-Reply with: the link or path, the journey outcomes in one line each, counts per
+Reply with: the link or path, the journey outcomes in one line each with the met
+`done_when` items (such as 3 of 5), the total of met items over all journeys, counts per
 check and severity, the number of easy fixes, three to five notable findings in one
 line each, every `principle-conflict` and `principle-doubt` finding in one line each
 (the team wants to hear about these even when they are Low), how many problems from
