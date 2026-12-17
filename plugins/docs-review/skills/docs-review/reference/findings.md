@@ -89,6 +89,10 @@ make a decision. Without the field, all three look the same: `effort: large`.
 Another docs page is not a source of facts. If the only place a fact is stated is a
 docs page, it is `not-found`: that page may be the one that is wrong.
 
+A `journey-summary` finding also has `outcome` and `done_when`: every `done_when`
+item of the story, marked met or not met (see the journey brief). The report counts
+the met items per journey; that count is what compares one review with the next.
+
 Set `facts` on every finding except a `journey-summary`. Findings written by
 `structure.py` have no `facts`, `effort` or `confidence`; the report lists them as
 found by a script.

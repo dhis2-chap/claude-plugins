@@ -79,7 +79,18 @@ missing step can be written from the code: look before you answer, and list wher
 you looked in `facts_where`. Add one finding with `rule: "journey-summary"`, `severity: "Low"`,
 per journey, with `outcome` set to `reached`, `reached with gaps` or `stuck`, a title
 that says the outcome and where, and the full path as evidence. The report opens with
-these summaries. Validate that it parses.
+these summaries.
+
+Also give the summary a `done_when` list: one entry per `done_when` item of the
+story, in the story's order, each `{"item": "<the item as the story words it>",
+"met": true or false, "where": ["<page that lets the reader do it>"], "note": "<one
+line>"}`. An item is met only when a reader with no inside knowledge could do or
+know what it says from the docs on the path, without guessing. Partly met is not
+met: say in `note` what is missing. For an item that is met, `where` names the
+page; for one that is not, `note` says where the reader got stuck, and the finding
+about it is in the same file. These items are how the docs are measured from one run
+to the next, so judge each one on its own, not from the outcome. Validate that the
+file parses.
 
 Reply with only: per journey, reached or stuck and the number of findings; how many
 problems from earlier reviews are fixed and how many are still there; and any

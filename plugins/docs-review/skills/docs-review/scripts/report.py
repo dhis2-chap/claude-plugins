@@ -112,6 +112,8 @@ def item(f):
 
 # Journey table: one row per journey-summary finding
 journey_rows = ""
+dw_met = dw_total = 0
+dw_problems = []  # summaries whose done_when list is missing or does not match the story
 if "journey" in cfg["checks"]:
     summaries = {f.get("journey"): f for f in findings if f.get("rule") == "journey-summary"}
     for n, j in enumerate(cfg["journeys"], 1):
@@ -121,8 +123,16 @@ if "journey" in cfg["checks"]:
         outcome = (sm or {}).get("outcome") or ("not reviewed" if not sm else "see summary")
         oc = "stuck" if outcome.startswith("stuck") else ("gaps" if "gap" in outcome else "ok")
         anchor = journey_label(n).replace(" ", "-").replace(":", "")
+        items, marks = j.get("done_when") or [], (sm or {}).get("done_when")
+        if sm and (not isinstance(marks, list) or len(marks) != len(items)):
+            dw_problems.append(n)
+        met = sum(1 for m in marks if isinstance(m, dict) and m.get("met") is True) if isinstance(marks, list) else 0
+        if sm and n not in dw_problems:
+            dw_met, dw_total = dw_met + met, dw_total + len(items)
+        met_cell = f"{met} of {len(items)}" if sm and n not in dw_problems else "&middot;"
         journey_rows += (f'<tr><td><a href="#{esc(anchor)}">{esc(j["reader"])}</a></td><td>{esc(j["goal"])}</td>'
                          f'<td><span class="outcome outcome-{oc}">{esc(outcome)}</span></td>'
+                         f'<td class="num">{met_cell}</td>'
                          f'<td class="num">{len(blockers) or "&middot;"}</td></tr>')
 
 # Fix first: High findings ranked by reach
@@ -180,6 +190,11 @@ for c in CHECKS:
             more = f'<li class="muted">and {len(wheres) - 8} more</li>' if len(wheres) > 8 else ""
             ev = "".join(f"<li>{linkify(e)}</li>" for e in f.get("evidence", []))
             fw = "".join(f"<li>{where_link(w)}</li>" for w in f["facts_where"])
+            dw = "".join(
+                f'<li><span class="tag">{"met" if m.get("met") is True else "not met"}</span> {esc(m.get("item"))}'
+                + (f' <span class="muted">{linkify(m.get("note"))}</span>' if m.get("note") else "")
+                + "".join(f' {where_link(w)}' for w in (m.get("where") or [])[:2]) + "</li>"
+                for m in (f.get("done_when") or []) if isinstance(m, dict))
             fw_label = "Looked in" if f["facts"] == "not-found" else "Facts for the fix"
             rows.append(f"""
 <article class="finding" id="{f['id']}" data-sev="{esc(f['severity'])}" data-check="{esc(c)}" data-source="{esc(f.get('source', ''))}" data-easy="{'1' if f['easy'] else ''}" data-facts="{esc(f['facts'])}">
@@ -190,6 +205,7 @@ for c in CHECKS:
     {f'<div><span class="label">Evidence</span><ul>{ev}</ul></div>' if ev else ''}
     {f'<div><span class="label">Suggestion</span><p>{linkify(f.get("suggestion"))}</p></div>' if f.get('suggestion') else ''}
     {f'<div><span class="label">{fw_label}</span><ul class="paths">{fw}</ul></div>' if fw else ''}
+    {f'<div><span class="label">Done when</span><ul>{dw}</ul></div>' if dw else ''}
   </div>
 </article>""")
         body.append(f'<div class="source-group"><h3 id="{esc(src).replace(" ", "-").replace(":", "")}">{esc(src)}</h3>{"".join(rows)}</div>')
@@ -315,9 +331,9 @@ td.total {{ font-weight: 500; }}
   </header>
   {f"""<section class="top">
     <h2>Reader journeys</h2>
-    <p class="lede">A reviewer followed the docs as each reader would, without running anything. Stuck means the goal cannot be reached from the docs.</p>
+    <p class="lede">A reviewer followed the docs as each reader would, without running anything. Stuck means the goal cannot be reached from the docs. Met counts the story's done_when items a reader could do from the docs{f": {dw_met} of {dw_total} over all journeys" if dw_total else ""}. That count is what to compare between reviews.</p>
     <div class="table-wrap"><table>
-      <thead><tr><th>Reader</th><th>Goal</th><th>Outcome</th><th>Blockers</th></tr></thead>
+      <thead><tr><th>Reader</th><th>Goal</th><th>Outcome</th><th>Met</th><th>Blockers</th></tr></thead>
       <tbody>{journey_rows}</tbody>
     </table></div>
   </section>""" if journey_rows else ""}
@@ -390,4 +406,6 @@ by_facts = Counter(f["facts"] for f in problems)
 print(f"report.html: {len(findings)} findings ("
       + ", ".join(f"{s}={by_sev.get(s, 0)}" for s in SEV) + f"), {len(easy)} easy fixes"
       + "; facts: " + ", ".join(f"{k}={by_facts.get(k, 0)}" for k in FACTS)
+      + (f"; done_when met {dw_met} of {dw_total}" if dw_total else "")
+      + (f"; journeys without a matching done_when list: {dw_problems}" if dw_problems else "")
       + (f", {untagged} from reviewers without effort/confidence/facts" if untagged else "") + (f"; unreadable: {bad_files}" if bad_files else ""))

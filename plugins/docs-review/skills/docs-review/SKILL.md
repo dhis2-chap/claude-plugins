@@ -140,7 +140,8 @@ skipped in the reply.
 python3 report.py
 ```
 
-The report opens with the journey outcomes (one row per reader), the counts, a
+The report opens with the journey outcomes (one row per reader, with how many of
+the story's `done_when` items are met), the counts, a
 "Fix first" list (High findings with the widest reach) and an "Easy fixes" list
 (`effort: small` and `confidence: confirmed`), and a "What the fix needs" table
 that counts findings by `facts`: found (an agent can draft the fix), not found (a
@@ -164,7 +165,8 @@ directory, copy the file to `docs-review-<today>.html` in the user's current
 directory so it survives the session, and give that path. Sharing is up to the
 user; do not upload it anywhere unless they ask.
 
-Reply with: the link or path, the journey outcomes in one line each, counts per
+Reply with: the link or path, the journey outcomes in one line each with the met
+`done_when` items (such as 3 of 5), the total of met items over all journeys, counts per
 check and severity, the number of easy fixes, three to five notable findings in one
 line each, every `principle-conflict` and `principle-doubt` finding in one line each
 (the team wants to hear about these even when they are Low), how many problems from
