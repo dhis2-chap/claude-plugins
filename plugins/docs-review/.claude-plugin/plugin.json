@@ -1,7 +1,7 @@
 {
   "name": "docs-review",
   "displayName": "Docs Review",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Review documentation across the modeling platform and climate team repos to find holes: docs that no longer match the code, overlap and contradictions between sources, places where a reader gets stuck, and broken structure and links. Produces a shareable report. Also holds write-docs: the rules for writing and editing docs that the review checks against.",
   "author": {
     "name": "DHIS2 CHAP",

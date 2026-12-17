@@ -43,7 +43,8 @@ selected.
    public endpoints, config options, public API of SDKs, make targets meant for
    users) and report significant parts that no page in any selected source
    documents. Check the other clones before calling something undocumented. Skip
-   internal and test-only code.
+   internal and test-only code, and code that is marked deprecated in the code
+   itself: that is how the team says a feature should get no new docs.
 4. Also flag pages that are clearly obsolete: they describe a removed flow, say
    "deprecated", "old", "TODO", "coming soon" without context, or contradict the
    current README of the same repo.

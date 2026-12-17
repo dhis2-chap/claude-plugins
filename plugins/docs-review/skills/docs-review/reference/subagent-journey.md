@@ -35,7 +35,16 @@ Today is {today}.
    explained or linked (an account, an installed tool, a running service, data)? Do
    the commands and file names match what the code and the previous step produced?
    Does the path send the reader somewhere outdated or circular?
-4. Stop when the goal is reached or the reader would be stuck. A dead end that
+4. Watch for forks: places where the reader meets two or more ways to do the same
+   thing (two ways to install, two ways to build a model, a command and an
+   endpoint) and the docs do not say which one this reader should take. Report
+   each as `journey-fork`: quote where each way is presented, and say that
+   nothing on the path tells the reader how to choose. It is Medium, or High when
+   one of the ways cannot be completed. The fix needs a decision by the team, so
+   `effort` is `large`; do not suggest which way to recommend. Then continue on
+   the way the reader would most likely take, the one presented first, and note
+   that choice in the path.
+5. Stop when the goal is reached or the reader would be stuck. A dead end that
    cannot be completed from the docs is High.
 
 ## Earlier reviews
@@ -51,7 +60,8 @@ fixed, only count it for your reply. Do not report anything else from those repo
 
 Write `{workdir}/findings_journey_<first number>.json` (findings format,
 `check: "journey"`, `rule` such as `journey-gap`, `journey-dead-end`,
-`journey-missing-prereq`, `journey-outdated-step`). Put the step in `where` and,
+`journey-missing-prereq`, `journey-outdated-step`, `journey-fork`). Put the step in
+`where` and,
 in `evidence`, the path taken so far as one string ("newcomer.md -> minimalist_example
 README -> ..."). Set `journey` to the journey's number
 on every finding. Add one finding with `rule: "journey-summary"`, `severity: "Low"`,

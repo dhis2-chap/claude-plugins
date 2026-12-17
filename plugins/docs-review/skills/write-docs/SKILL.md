@@ -106,9 +106,23 @@ a person or from something the team has written down, never from reading the cod
 
 For the team's positions, read
 [`principles.yaml`](https://github.com/dhis2-chap/user-stories/blob/main/principles.yaml);
-only a principle with status `current` is one. If the code offers two ways to do the
-task and nothing says which to recommend, ask. Do not pick the one that looks
-newest.
+only a principle with status `current` is one.
+
+**Which way is recommended is written in the docs, not in a list beside them.** The
+reader needs it as much as you do, and a separate list would be a copy that goes
+out of step. So:
+
+- Look for the page that already says which way to take. A recommendation on a
+  docs page is a decision by the team, not a fact about the software, so you may
+  rely on it. If two pages recommend differently, or the page is older than the
+  code it describes, ask.
+- If the code offers two ways to do the task and no page says which to take, ask.
+  Do not pick the one that looks newest.
+- When a person has decided, write it where the reader meets the choice: which way
+  to take, and who the other way is for. Put a short note with a link on the pages
+  for the other way, so a reader who lands there sees it too.
+- A feature that should get no new docs is marked deprecated in the code. Then the
+  review stops reporting it as undocumented, and nobody has to remember it.
 
 **When you cannot find the source, write a `TODO(human)`, not a sentence:**
 
@@ -138,7 +152,7 @@ from the fact sheet alone.
    Fact sheet: <page>
    Reader and story: <story id, or who said who the page is for>
    Page type: <type>
-   Recommended way: <where it is written down or who said it, or TODO(human)>
+   Recommended way: <the page that states it or who said it, or TODO(human)>
 
    Claims
    1. <statement>. Source: <repo>/<path>:<line>
