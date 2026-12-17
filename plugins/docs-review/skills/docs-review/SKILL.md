@@ -184,6 +184,31 @@ row: a new team or group, a nav format `pick.py` and `structure.py` do not handl
 or docs that are not Markdown. Change `sources.md` or the skill only if the user
 asks, as a separate step.
 
+## 5. Docs question set (only when asked)
+
+The docs question set (`docs-questions.yaml` in the stories clone) holds questions
+readers of the stories ask, each with the facts a correct answer holds. Run it when
+the user asks for it, after step 1, in `WORKDIR`:
+
+```
+uv run --with pyyaml python questions.py stories/docs-questions.yaml
+```
+
+It copies only the docs paths of the selected sources into `docs_only/`, lets a
+`claude -p` agent answer each `current` question from those files alone, and grades
+each answer against the facts: correct, not found or wrong. The answering agent runs
+with its own system prompt, no settings files, no MCP servers and only Read, Grep and
+Glob, confined to `docs_only/`, so it cannot fall back on the code, CLAUDE.md or
+memory. Add `--include-proposed` to try questions nobody has approved yet; say so in
+the reply, since their facts may be wrong. It needs the `claude` CLI and costs
+roughly 0.05 to 0.10 USD a question with the default model.
+
+Reply with the counts per outcome, every `wrong` question in one line each (check
+first whether the fact still holds on the version the docs were read from: the clones
+are the default branch, the facts name a release or commit), and the path of
+`questions_results.md`. Compare with an earlier `questions_results.json` if the user
+gives one.
+
 ## Principles
 
 - Every finding has evidence a reader can open: a `file:line`, a URL or a quote.
