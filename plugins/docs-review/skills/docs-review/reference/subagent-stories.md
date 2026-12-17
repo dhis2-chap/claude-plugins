@@ -20,7 +20,8 @@ user-stories repo is a separate step the team decides on.
   `README.md` with the format and a status section, and one YAML file per domain
   (the README's file table lists them).
 - `config.json` has `journeys`: the stories that are `current` and `primary`
-  (`status: current`, `importance: primary`) with a `starts_at` page whose
+  (`status: current`, `importance: primary`) with a `starts_at` entry (the `url`
+  of a docs site's front page, or a `repo`) whose
   starting repo is selected for this run, numbered from 1 in list order, and
   `sources`: the selected repos with their `docs` paths and `audience`. Other
   stories are not journeys: `planned` and `proposed` ones describe where the
@@ -46,9 +47,9 @@ Limit yourself to the stories in `config.json` plus the whole file of any domain
 that has at least one selected story, so a story is not judged without its
 neighbours.
 
-**Stories that no longer make sense.** For each story: do the `starts_at` paths
-exist in the clone, and is the page still the natural place for that reader to
-start? Does the goal describe something the docs and code still offer, in the
+**Stories that no longer make sense.** For each story: do the `starts_at` entries
+exist (the site in `sources`, the repo, the `path` in the clone if one is given),
+and is that still the natural place for that reader to start? Does the goal describe something the docs and code still offer, in the
 flow they now recommend? Is the reader still a real audience of the selected
 sources (compare with `audience` in `config.json` and with who the READMEs and
 getting-started pages address)? Report stories to retire, reword or repoint, and
@@ -61,7 +62,7 @@ index, getting started, tutorials) and the status section of the stories README.
 List readers and goals the documentation clearly serves that no story covers, for
 example a reader type with its own guide, a tutorial with an end state, or a flow
 the docs spend many pages on. Suggest each as one story in the repo's format: an
-`id`, a `reader`, a one-sentence `goal`, a `status` and the `starts_at` page. Prefer a few
+`id`, a `reader`, a one-sentence `goal`, a `status` and `starts_at`. Prefer a few
 stories the team would plausibly adopt over an exhaustive list.
 
 **open-geo-service stories against the repo.** Read the user stories in

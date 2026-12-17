@@ -5,8 +5,10 @@ Usage: python pick.py SOURCES_MD [--stories DIR] [--teams modeling,climate] [--g
 Teams default to both; shared sources are added whenever any team is picked.
 --groups and --repos narrow the selection further (a repo is kept if it matches either).
 --stories is a clone of dhis2-chap/user-stories; a story becomes a journey when it is
-current and primary (`status: current`, `importance: primary`), has a starts_at page, and
-the repo it starts in (org/name, as in Sources) is selected. Other stories are not
+current and primary (`status: current`, `importance: primary`), has a starts_at entry, and
+the repo it starts in is selected. A starts_at entry is `repo` (org/name, as in Sources,
+with an optional `path`) or `url`, the front page of a docs site; a url is matched to the
+source whose `published` column has it. Other stories are not
 journeys: the team does not hold the docs to them. YAML files that are not a list of
 stories (readers.yaml, terminology.yaml) are ignored. Journey stories that start in a
 repo missing from Sources are printed as a warning. Needs PyYAML.
@@ -70,7 +72,19 @@ def is_story(entry):
 
 
 team_of = {s["repo"].lower(): s["team"] for s in sources}
-listed = {r["repo"].lower() for r in table(text, "Sources")}
+rows = table(text, "Sources")
+listed = {r["repo"].lower() for r in rows}
+
+
+def start_repo(entry):
+    """The repo (org/name) a starts_at entry is in. A url is the front page of the docs
+    site of the first source that lists it under `published`."""
+    if entry.get("repo"):
+        return entry["repo"]
+    url = (entry.get("url") or "").rstrip("/")
+    return next((r["repo"] for r in rows if url and url in r["published"]), "")
+
+
 journeys, skipped, unlisted = [], [], []
 for path in sorted(glob.glob(os.path.join(a.stories, "*.yaml"))) if a.stories else []:
     data = yaml.safe_load(open(path))
@@ -83,11 +97,12 @@ for path in sorted(glob.glob(os.path.join(a.stories, "*.yaml"))) if a.stories el
                 or not st.get("starts_at")):
             skipped.append(st["id"])
             continue
-        first = st["starts_at"][0]["repo"].lower()
+        entry = st["starts_at"][0]
+        first = start_repo(entry).lower()
         if first in team_of:
-            journeys.append({**st, "team": team_of[first]})
+            journeys.append({**st, "team": team_of[first], "start_repo": first.split("/")[-1]})
         elif first not in listed:
-            unlisted.append(f"{st['id']} ({st['starts_at'][0]['repo']})")
+            unlisted.append(f"{st['id']} ({entry.get('repo') or entry.get('url')})")
 checks = [c for c in csv(a.checks) if c in ALL_CHECKS]
 bad = set(csv(a.checks)) - set(ALL_CHECKS)
 if bad:
@@ -112,5 +127,5 @@ if a.stories and not journeys and not unlisted:
     print("WARNING: no journeys. Only stories with `status: current` and `importance: primary` "
           "are journeys; check that the stories repo marks some as primary.")
 if unlisted:
-    print(f"WARNING: {len(unlisted)} current and primary stories start in a repo that is not in Sources, "
-          f"so no run reviews them (a renamed repo, or a source to add): {', '.join(unlisted)}")
+    print(f"WARNING: {len(unlisted)} current and primary stories start in a repo or at a url that is not in "
+          f"Sources, so no run reviews them (a renamed repo, or a source to add): {', '.join(unlisted)}")

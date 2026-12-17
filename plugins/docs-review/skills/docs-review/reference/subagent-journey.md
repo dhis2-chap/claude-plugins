@@ -16,8 +16,11 @@ install software or run the commands; read them and check them against the code.
 
 - Work dir: `{workdir}`. `config.json` has `journeys` (numbered from 1 in list order),
   taken from the user stories that are current and primary: each an `id`, a `reader`,
-  a `goal`, `starts_at` (repo and path, in order) and `done_when`. The goal is reached
-  only if every `done_when` item is.
+  a `goal`, `starts_at` (in order) and `done_when`. The goal is reached
+  only if every `done_when` item is. A `starts_at` entry is a `url`, the front page of
+  a docs site, or a `repo`, with a `path` for the rare reader who starts at one file.
+  `start_repo` is the clone the first entry is in: for a url, the repo the site is
+  built from.
 - Clones in `{workdir}/repos/<name>/`. Docs at each source's `docs` paths; the code
   is the rest of the repo.
 - Findings format and severity: `{skill_dir}/reference/findings.md`. Read it first.
@@ -26,8 +29,13 @@ Today is {today}.
 
 ## Method, per journey
 
-1. Start at the given page. Read it as the reader: someone with that role and no
-   inside knowledge of the team.
+1. Start where the story starts. For a `url`, that is the front page of the site:
+   the index page and the navigation in the `start_repo` clone (for mkdocs,
+   `mkdocs.yml` and `docs/index.md`). For a `repo`, the README, or the `path` if
+   there is one. Read it as the reader: someone with that role and no inside
+   knowledge of the team. The story does not say which pages belong to it. Finding
+   them from the front page is part of what you test: if the reader could not tell
+   where to go for this goal, report it (`journey-gap`) and say what you chose.
 2. Follow the path they would take: "next" links, the obvious next page in the nav,
    links in the text, and READMEs of repos they are sent to. Write the path down as
    you go.
