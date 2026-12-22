@@ -38,9 +38,11 @@ session, say so and ask the user to paste the issue instead.
    in [dhis2-chap/user-stories](https://github.com/dhis2-chap/user-stories)
    (see "Sources"). The "who" of a story is a reader from `readers.yaml`,
    written with its `name` ("As a data manager"), or the team itself for a
-   test the team runs. When the issue names no reader and its sources don't
-   either, don't guess one for an "As a ..." line: write "Impact on user"
-   with "users" instead, and suggest a reader in Part 2.
+   test the team runs. When the issue names a role that is not in the file
+   ("an instance operator"), use the reader whose description covers it
+   ("implementer") and say so in Part 2. When neither the issue nor its
+   sources name anyone, don't guess a reader for an "As a ..." line: write
+   "Impact on user" with "users" instead, and suggest a reader in Part 2.
 4. **Use the team's terms.** Check names against `terminology.yaml` in the
    same repo, and never use a wrong or old name. Write product names as the
    team does, without spelling them out: "GeoService", not "GeoService (Open
@@ -79,6 +81,11 @@ session, say so and ask the user to paste the issue instead.
    issue or the code say so), tell the user where you saw it, and propose
    closing the issue before adding text to it.
 
+   If the issue will publish or create something (a dataset, a page, a
+   package), look at the place where it will go before calling it new. If
+   something like it is already there, say in the ticket text what will be
+   different, and list it under open questions.
+
    The Jira type says nothing about the kind: a "User Story" issue can be
    an umbrella, a "Task" a mini-epic.
 2. **Read the sources** (below): the readers and all four story files.
@@ -109,8 +116,11 @@ session, say so and ask the user to paste the issue instead.
 The user can give a list of keys, a range ("CLIM-900 to CLIM-920"), an epic
 ("the children of CLIM-1724"), a sprint or a JQL query.
 
-1. **Find the issues** with one JQL search and show the list before drafting:
-   key, title, status, and whether it already has the section. A range is
+1. **Find the issues** with one JQL search and list them: key, title, status,
+   and whether each already has the section. For a range, epic, sprint or
+   query, show the list and wait for an answer before drafting. When the user
+   named the issues and there are 10 or fewer, don't stop: show the list and
+   the drafts in one reply, and mark the ones you would skip. A range is
    `project = CLIM AND key >= CLIM-900 AND key <= CLIM-920`. Issue numbers
    run across the whole project, so a range usually mixes components: say
    which ones it holds, and ask whether to keep only one.
@@ -147,7 +157,7 @@ will be changed when you ask for approval.
 | **Test or validation** | Evidence that something works, or a list of what doesn't, before users meet it | Name the story whose path is tested. The "who" is the team doing the test, and the "so that" is what the test protects the user from |
 | **Investigation or spike** | An answer to a question | The question, who needs the answer, and which decision it feeds. No user story |
 | **Outside contribution** | A proposal or fix in someone else's project (a standard, a library, a tool) | What we asked for and of whom. "Impact on user" says what it would give users, and that it depends on being accepted. Once accepted, say what is left to do on our side |
-| **Bug** | Something that should already work | No user story. `Breaks:` the story it breaks, and "Impact on user" (what they saw before the fix) |
+| **Bug** | Something that should already work | No user story. "Impact on user": what they saw before the fix or, if it isn't fixed, what they run into now and what will work once it is. `Breaks:` only a story whose goal the bug stops |
 | **Epic or umbrella** | A set of child issues towards one outcome | A story for the outcome, from its "Done when", or its parent's if it has none (say so). `Progress:` lists the children |
 
 An issue can mix kinds. Name each part: `Kind: mixed: groundwork (renaming
@@ -155,6 +165,10 @@ packages), user-facing (the new name in the docs), outreach (telling
 partners)`. A part that fits no row gets a plain name, like "outreach" here.
 Write a story for each user-facing part, and "Impact on user" for the
 rest.
+
+An epic that is really a test (its outcome is that something is shown to
+work) follows the "Test or validation" row for the story, and the epic row
+for `Progress:`.
 
 ## Format
 
@@ -198,7 +212,9 @@ under a heading that says where it goes:
 
   Either heading counts as "already has the section".
 - The last line starts with "Serves", "Partly serves" or "Breaks the user
-  story". When no story matches, write "No user story covers this yet.", but
+  story". Use "Breaks" only when the bug stops what the story's goal
+  describes, not when it hits a step before or beside it. When no story
+  matches, write "No user story covers this yet.", but
   leave the line out for upkeep that no reader would ask for.
 - Kind, progress, checks and open questions stay out of the ticket.
 
@@ -270,6 +286,9 @@ them sooner.
   what the system can do. "A correction to the data can be undone" is about
   the system; "users can undo a bad update and go back to the earlier values,
   and check which version of the data a value was based on" is about users.
+- **Don't promise what nobody has tried.** If the benefit follows from the
+  work but the sources don't show it working, write "should": "other tools
+  should be able to tell which column holds the value".
 - Name the reader ("a data manager") when the issue does; otherwise "users"
   is fine.
 - **Work that is on hold or not started** still has an impact once done.
@@ -332,5 +351,7 @@ Before showing the draft, check:
 - the link opens the right lines, and no story id is in the ticket text
 - terms follow `terminology.yaml`
 - the text describes what this issue delivers, not only the goal behind it
+- nothing is called new that already exists, and no benefit is stated as a
+  fact when nobody has tried it
 
 If nothing looks wrong, say so in one line in Part 2.
