@@ -32,8 +32,7 @@ session, say so and ask the user to paste the issue instead.
 2. **Only what the sources say.** Every part of the story and the summary
    must come from the issue, its parent, its links, its comments, a user
    story or a term you have read, or what the user tells you. Don't invent
-   users, numbers, dates, partners or benefits. If the "so that" is not in
-   the sources, ask, or leave it as an open question.
+   users, numbers, dates, partners or benefits.
 3. **Use existing readers and stories.** The team's readers and stories are
    in [dhis2-chap/user-stories](https://github.com/dhis2-chap/user-stories)
    (see "Sources"). The "who" of a story is a reader from `readers.yaml`,
@@ -51,10 +50,21 @@ session, say so and ask the user to paste the issue instead.
    outsiders: the ticket already says which product it is about. A term
    the file doesn't have is not an error: use the issue's word, or describe
    it, and list it under open questions.
-5. **No one to ask is no licence to guess.** If the "so that"
-   is not in the sources and the user isn't there to answer, draft
-   your best reading, and say in Part 2 that it is inferred. The ticket text
-   itself carries no "(inferred)" marks.
+5. **The "so that" says what the thing is for,** not which inconvenience
+   goes away. "So that I don't have to edit a file and restart the server" is
+   why the new way is easier; it doesn't tell a reader why anyone wants the
+   thing at all. Test: would someone who has never heard of it know what it is
+   good for? The same goes for "Impact on user".
+   - When the issue doesn't say, look in the linked issues: the one that
+     introduces the thing, the one that shows it to users, and the ones that
+     build on it.
+   - **When it isn't clear there either, ask the user.** Say what you found,
+     give your best guess if you have one, and don't draft a story around the
+     guess. With several issues, draft the clear ones and put the questions
+     for the rest together at the end of the reply.
+   - A purpose put together from several sources can be used, but say in
+     Part 2 which issues it comes from, and what else has to be done before
+     users get it. The ticket text itself carries no "(inferred)" marks.
 6. **Every issue gets its own reading.** In a bulk run too, each text comes
    from that issue's own sources. Don't reuse a sentence from one issue on
    the next because they look alike.
@@ -64,7 +74,7 @@ session, say so and ask the user to paste the issue instead.
 1. **Read the issue** with its description, comments and linked issues
    (view `evidence`, and `listJiraIssueComments`). Its "Done when" (or
    "Acceptance", or any list of criteria) is the anchor: it says what the
-   issue delivers. Then read one level up and one level down, because the
+   issue delivers. Then read around it, because the
    "why" is often elsewhere:
    - up: its parent; if it has none, what it `implements` (a roadmap story
      or a ROADMAP idea). `implements` links can point either way: what
@@ -72,6 +82,8 @@ session, say so and ask the user to paste the issue instead.
    - down: for an epic or an umbrella, its children (key, kind and status).
      A Task with sub-tasks, or a list of linked steps, is an umbrella too.
      Go two levels down only when the children are epics
+   - sideways: any issue it links to or names in its text that explains what
+     the thing is for (rule 5)
    - a linked pull request only when the description doesn't say what was
      delivered, or the status is unclear (Jira says Backlog, the PR is
      merged). Check which issue the PR is for before counting it as this
@@ -121,29 +133,39 @@ The user can give a list of keys, a range ("CLIM-900 to CLIM-920"), an epic
    query, show the list and wait for an answer before drafting. When the user
    named the issues and there are 10 or fewer, don't stop: show the list and
    the drafts in one reply, and mark the ones you would skip. A range is
-   `project = CLIM AND key >= CLIM-900 AND key <= CLIM-920`. Issue numbers
-   run across the whole project, so a range usually mixes components: say
-   which ones it holds, and ask whether to keep only one.
-2. **Propose what to skip,** and let the user decide: issues that are done or
-   closed, or look done (step 1 under "Steps"), that already have the section, or that have no description to
-   work from. Never fill in an issue that is too thin; list it as "needs a
-   description first".
-3. **Agree on the size.** Above 10 issues, say how many there are and work in
+   `project = CLIM AND key >= CLIM-900 AND key <= CLIM-920`.
+
+   **Components:** the skill works for every component, so never leave an
+   issue out because of its component unless the user asked for that. Issue
+   numbers run across the whole project, so a range, sprint or query often
+   mixes components. If the user didn't say which ones they want, say how many
+   open issues each component has (and how many have none), and ask which to
+   include, with "all" as an option. Don't ask when there is only one, or when
+   the user listed the issues by key or gave an epic.
+2. **Leave out issues that are Done or Closed.** Add
+   `AND statusCategory != Done` to the search, don't draft for them, and say
+   in one line which ones were left out. This goes for issues the user listed
+   by key too. Include them only when the user asks for finished issues.
+3. **Propose what else to skip,** and let the user decide: issues that look
+   done while Jira says they are open (step 1 under "Steps"), that already
+   have the section, or that have no description to work from. Never fill in
+   an issue that is too thin; list it as "needs a description first".
+4. **Agree on the size.** Above 10 issues, say how many there are and work in
    batches of 10, so that the user can correct the first batch before the
    rest is drafted. Corrections apply to all later batches.
-4. **Read the shared sources once** (readers, stories, terms, and a parent
+5. **Read the shared sources once** (readers, stories, terms, and a parent
    that several issues share), then follow steps 1 to 5 for each issue.
-5. **Show one batch at a time:** Part 1 for each issue in full, with Part 2
+6. **Show one batch at a time:** Part 1 for each issue in full, with Part 2
    cut to two or three lines (kind, story ids, what is inferred or open).
    What is the same for all, such as the check and what else would be
    written, is said once at the end, after the issues that need a closer
    look.
-6. **Get approval per issue.** The user can approve all, or name the ones to
+7. **Get approval per issue.** The user can approve all, or name the ones to
    change or drop ("all but CLIM-904"). Silence about an issue is not
    approval. Write only the approved ones, one at a time, reading each back
    as in step 7. If a write fails or the old text is not intact, stop and
    say so before going on.
-7. **Report** which issues were updated, skipped and left, with links.
+8. **Report** which issues were updated, skipped and left, with links.
 
 Each write notifies the people who follow the issue, so say how many issues
 will be changed when you ask for approval.
@@ -214,8 +236,10 @@ under a heading that says where it goes:
 - The last line starts with "Serves", "Partly serves" or "Breaks the user
   story". Use "Breaks" only when the bug stops what the story's goal
   describes, not when it hits a step before or beside it. When no story
-  matches, write "No user story covers this yet.", but
-  leave the line out for upkeep that no reader would ask for.
+  matches, write "Not covered yet by the team's
+  [user stories](https://github.com/dhis2-chap/user-stories)." with the link,
+  so that a reader of the ticket knows which stories are meant. Leave the
+  line out for bugs, and for upkeep that no reader would ask for.
 - Kind, progress, checks and open questions stay out of the ticket.
 
 Under the quoted text, say in one line what else would be written: a
@@ -351,6 +375,8 @@ Before showing the draft, check:
 - the link opens the right lines, and no story id is in the ticket text
 - terms follow `terminology.yaml`
 - the text describes what this issue delivers, not only the goal behind it
+- the "so that" or the impact says what the thing is for, and comes from a
+  source or from the user's answer
 - nothing is called new that already exists, and no benefit is stated as a
   fact when nobody has tried it
 
